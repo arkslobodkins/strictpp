@@ -1,0 +1,28 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "examples-only",
+            "displayName": "Examples only",
+            "description": "Build only examples with optional strictpp features disabled.",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/cmake-build-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "STRICT_BUILD_EXAMPLES": true,
+                "STRICT_BUILD_TESTS": false,
+                "STRICT_DEBUG": "OFF",
+                "STRICT_ERROR_EXCEPTIONS": false,
+                "STRICT_STACKTRACE": false,
+                "STRICT_QUAD_PRECISION": false,
+                "STRICT_LINEAR_ALGEBRA": false
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "examples-only",
+            "configurePreset": "examples-only"
+        }
+    ]
+}
