@@ -1,0 +1,20 @@
+@PACKAGE_INIT@
+
+if (@STRICT_LINEAR_ALGEBRA@ AND NOT TARGET Eigen3::Eigen)
+    include(CMakeFindDependencyMacro)
+    find_dependency(Eigen3 CONFIG)
+    if (NOT TARGET Eigen3::Eigen)
+        set(@PROJECT_NAME@_FOUND FALSE)
+        set(@PROJECT_NAME@_NOT_FOUND_MESSAGE "The Eigen3 package must provide the Eigen3::Eigen target.")
+        return()
+    endif ()
+endif ()
+
+if (NOT TARGET strictpp::strictpp)
+    include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
+    if (@STRICT_LINEAR_ALGEBRA@)
+        target_link_libraries(strictpp::strictpp INTERFACE Eigen3::Eigen)
+    endif ()
+endif ()
+
+check_required_components("@PROJECT_NAME@")

@@ -1,0 +1,96 @@
+add_library(strictpp INTERFACE)
+add_library(strictpp::strictpp ALIAS strictpp)
+add_library(strictpp_core INTERFACE)
+add_library(strictpp::strictpp_core ALIAS strictpp_core)
+
+
+# Settings for strictpp_core.
+find_library(MATH_LIBRARY NAMES m)
+# Link the math library only when available to keep the build portable.
+if (MATH_LIBRARY)
+    target_link_libraries(strictpp_core INTERFACE m)
+endif ()
+
+target_include_directories(
+        strictpp_core INTERFACE $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_compile_features(strictpp_core INTERFACE cxx_std_20)
+# End of settings for strictpp_core.
+
+
+# Settings for strictpp.
+target_link_libraries(strictpp INTERFACE strictpp_core)
+
+# 1.
+string(CONCAT STRICT_DEBUG_DESCRIPTION
+        "Available options are ON, OFF, or SMART_DEFAULT, which defaults to "
+        "false in release build and defaults to true in all other builds. "
+        "ON or OFF overrides these defaults.")
+set(STRICT_DEBUG "SMART_DEFAULT" CACHE STRING "${STRICT_DEBUG_DESCRIPTION}")
+# Set the possible values for cmake-gui.
+set_property(CACHE STRICT_DEBUG PROPERTY STRINGS "ON" "OFF" "SMART_DEFAULT")
+
+if (STRICT_DEBUG STREQUAL "SMART_DEFAULT")
+    target_compile_definitions(strictpp INTERFACE "$<$<CONFIG:Release>:STRICT_DEBUG_OFF>")
+elseif (STRICT_DEBUG STREQUAL "ON")
+    # Nothing to be done.
+elseif (STRICT_DEBUG STREQUAL "OFF")
+    target_compile_definitions(strictpp INTERFACE STRICT_DEBUG_OFF)
+else ()
+    message(
+            FATAL_ERROR
+            "Invalid debug configuration. Available options are ON, OFF, or SMART_DEFAULT.")
+endif ()
+
+# 2.
+option(STRICT_ERROR_EXCEPTIONS "Enable use of exceptions rather than assertions for
+      error handling throughout strictpp." OFF)
+if (STRICT_ERROR_EXCEPTIONS)
+    target_compile_definitions(strictpp INTERFACE STRICT_ERROR_EXCEPTIONS)
+endif ()
+
+# 3.
+option(STRICT_STACKTRACE "Enable strictpp stacktrace support." OFF)
+if (STRICT_STACKTRACE)
+    strictpp_check_stacktrace(STRICTPP_STACKTRACE_SUPPORTED STRICT_STACKTRACE_LIBRARY)
+    if (NOT STRICTPP_STACKTRACE_SUPPORTED)
+        message(FATAL_ERROR "STRICT_STACKTRACE requires working C++23 std::stacktrace support "
+                "and any additional libraries required for linking.")
+    endif ()
+
+    target_compile_features(strictpp INTERFACE cxx_std_23)
+    target_compile_definitions(strictpp INTERFACE STRICT_STACKTRACE)
+
+    # Link the support library only if required by the stacktrace check.
+    if (STRICT_STACKTRACE_LIBRARY)
+        target_link_libraries(strictpp INTERFACE ${STRICT_STACKTRACE_LIBRARY})
+    endif ()
+endif ()
+
+# 4.
+option(STRICT_STDFLOAT "Enable C++23 <stdfloat> support." OFF)
+if (STRICT_STDFLOAT)
+    strictpp_check_stdfloat(STRICTPP_STDFLOAT_SUPPORTED)
+    if (NOT STRICTPP_STDFLOAT_SUPPORTED)
+        message(FATAL_ERROR "STRICT_STDFLOAT requires C++23 <stdfloat> support for "
+                "both std::float16_t and std::bfloat16_t, or for std::float128_t.")
+    endif ()
+
+    target_compile_features(strictpp INTERFACE cxx_std_23)
+    target_compile_definitions(strictpp INTERFACE STRICT_STDFLOAT)
+endif ()
+
+# 5.
+if (STRICT_LINEAR_ALGEBRA)
+    if (NOT TARGET Eigen3::Eigen)
+        find_package(Eigen3 CONFIG REQUIRED)
+        if (NOT TARGET Eigen3::Eigen)
+            message(FATAL_ERROR "The Eigen3 package must provide the Eigen3::Eigen target.")
+        endif ()
+    endif ()
+
+    # Resolve Eigen separately in the installed package so a parent can supply an unexported target.
+    target_link_libraries(strictpp INTERFACE $<BUILD_INTERFACE:Eigen3::Eigen>)
+    target_compile_definitions(strictpp INTERFACE STRICT_ENABLE_EIGEN)
+endif ()
+# End of settings for strictpp.
