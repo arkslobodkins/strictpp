@@ -23,10 +23,10 @@
 namespace spp {
 
 
-/// @brief Prints a `Builtin` or `Scalar` value to standard output stream, followed by `'\n'`.
+/// @brief Prints a `Builtin` or `Scalar` value to `std::cout`, followed by `'\n'`.
 /// Prepends `msg` followed by `": "` when `msg` is nonempty.
 /// @details `Builtin` values use the same formatting as their `Strict` counterparts.
-/// Uses the destination stream's locale and formatting settings except those overridden by
+/// Uses the locale and formatting settings of `std::cout`, except those overridden by
 /// `format`. Overridden formatting settings are restored, including when output throws.
 template <typename T>
    requires(Builtin<T> || Scalar<T>)
@@ -42,8 +42,7 @@ void print_msg(const T& x, const std::string& msg) {
 }
 
 
-/// @brief Prints `Builtin` and `Scalar` values to standard output stream.
-/// Each value is followed by `'\n'`.
+/// @brief Prints `Builtin` and `Scalar` values to `std::cout`. Each value is followed by `'\n'`.
 /// @copydetails print_msg
 template <typename... T>
    requires((Builtin<T> || Scalar<T>) && ...)
@@ -53,7 +52,7 @@ void print(const T&... x) {
 }
 
 
-/// @brief Prints a `Builtin` or `Scalar` value to standard output stream, followed by two `'\n'`
+/// @brief Prints a `Builtin` or `Scalar` value to `std::cout`, followed by two `'\n'`
 /// characters: one to end the current line and one for additional newline.
 /// Prepends `msg` followed by `": "` when `msg` is nonempty.
 /// @copydetails print_msg
@@ -65,7 +64,7 @@ void printn_msg(const T& x, const std::string& msg) {
 }
 
 
-/// @brief Prints `Builtin` and `Scalar` values to standard output stream.
+/// @brief Prints `Builtin` and `Scalar` values to `std::cout`.
 /// Each value is followed by `'\n'`.
 /// Last value is followed by an extra `'\n'` for additional newline.
 /// @copydetails print_msg
@@ -84,7 +83,7 @@ void printn(const T&... x) {
 #define STRICT_DETAIL_PRINT_ONE(x) ::spp::print_msg((x), #x);
 
 
-/// @brief Prints `Builtin` and `Scalar` expressions to standard output stream, prefixed by a string
+/// @brief Prints `Builtin` and `Scalar` expressions to `std::cout`, prefixed by a string
 /// that represents the expression in the source code. Each expression is followed by `'\n'`.
 /// @copydetails spp::print_msg
 /// @note Enclose expressions containing template or initializer commas in parentheses.
@@ -96,7 +95,7 @@ void printn(const T&... x) {
    } while(false)
 
 
-/// @brief Prints `Builtin` and `Scalar` expressions to standard output stream, prefixed by a string
+/// @brief Prints `Builtin` and `Scalar` expressions to `std::cout`, prefixed by a string
 /// that represents the expression in the source code. Each expression is followed by `'\n'`.
 /// Last expression is followed by an extra `'\n'` for additional newline.
 /// @copydetails PRINT_SCALAR_MSG

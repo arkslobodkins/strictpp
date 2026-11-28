@@ -2,7 +2,7 @@
 
 
 /// @file
-/// @brief Umbrella header for scalar facilities.
+/// @brief Umbrella header for `Scalar` facilities.
 
 
 #pragma once

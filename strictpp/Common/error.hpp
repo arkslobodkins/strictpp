@@ -18,6 +18,10 @@
 #include <string_view>
 
 
+#ifdef STRICT_ERROR_EXCEPTIONS
+#include <new>
+#endif
+
 #ifdef STRICT_STACKTRACE
 #include <stacktrace>
 #endif
@@ -38,6 +42,13 @@ public:
 namespace detail {
 
 
+#ifdef STRICT_ERROR_EXCEPTIONS
+// Copying the preconstructed exception is nonthrowing.
+inline const StrictException fallback_assertion_exception{
+   "strictpp assertion failed. Details unavailable."};
+#endif
+
+
 #ifdef STRICT_STACKTRACE
 inline void print_stacktrace() {
    const auto trace = std::stacktrace::current();
@@ -46,8 +57,23 @@ inline void print_stacktrace() {
       std::cerr << frame << '\n';
    }
 }
+
+inline std::string stacktrace_msg() {
+   const auto trace = std::stacktrace::current();
+   std::string msg = "Stacktrace:\n";
+   for(const auto& frame : trace) {
+      msg += std::to_string(frame);
+      msg += '\n';
+   }
+   return msg;
+}
+
 #else
 constexpr void print_stacktrace() {
+}
+
+constexpr std::string stacktrace_msg() noexcept {
+   return {};
 }
 #endif
 
@@ -74,6 +100,12 @@ constexpr void print_stacktrace() {
          message += '\n';
       }
    }
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+   try {
+      message += stacktrace_msg();
+   } catch(...) {
+   }
+#endif
    return message;
 }
 
@@ -142,7 +174,7 @@ inline void print_assertion_message(const std::string_view condition, const std:
 /// @details Aborts on failure even when `STRICT_ERROR_EXCEPTIONS` is defined.
 /// An optional third argument supplies diagnostic text. Evaluates `condition` once and evaluates
 /// `msg` and the diagnostic text only on failure. When compiler exceptions are enabled, exceptions
-/// from diagnostic construction are caught and the diagnostic text is omitted.
+/// from diagnostic construction are caught and the diagnostic text is supplied as an empty string.
 #define ASSERT_STRICT_ABORT_ALWAYS_MSG(condition, msg, ...)                       \
    do {                                                                           \
       if(!(condition)) {                                                          \
@@ -162,8 +194,7 @@ inline void print_assertion_message(const std::string_view condition, const std:
 
 /// @def ASSERT_STRICT_ABORT_DEBUG_MSG(condition, msg, ...)
 /// @brief Debug check that aborts on failure.
-/// @details When `STRICT_DEBUG_OFF` is not defined, equivalent to
-/// `ASSERT_STRICT_ABORT_ALWAYS_MSG` with the same arguments, including optional diagnostic text.
+/// @details When `STRICT_DEBUG_OFF` is not defined, equivalent to `ASSERT_STRICT_ABORT_ALWAYS_MSG`.
 /// When `STRICT_DEBUG_OFF` is defined, it is a no-op.
 /// @note This check is independent of `NDEBUG`.
 #ifndef STRICT_DEBUG_OFF
@@ -180,26 +211,32 @@ inline void print_assertion_message(const std::string_view condition, const std:
 
 /// @def ASSERT_STRICT_ALWAYS_MSG(condition, msg, ...)
 /// @brief Check that is always enabled regardless of `STRICT_DEBUG_OFF`.
-/// @details Throws `spp::StrictException` on failure when `STRICT_ERROR_EXCEPTIONS` is defined;
-/// otherwise aborts. In exception mode, building the diagnostic message or exception object may
-/// throw another exception, such as `std::bad_alloc`, which propagates instead.
-/// An optional third argument supplies diagnostic text. Evaluates `condition` once and evaluates
-/// `msg` and the diagnostic text only on failure. When compiler exceptions are enabled, exceptions
-/// from diagnostic construction are caught and the diagnostic text is omitted.
+/// @details Throws `spp::StrictException` on failure when `STRICT_ERROR_EXCEPTIONS` is defined.
+/// Otherwise, aborts. If building the detailed exception throws `std::bad_alloc`, throws a
+/// preconstructed `spp::StrictException` with a generic message.
+/// When `STRICT_STACKTRACE` is enabled, the detailed exception includes a stack trace when
+/// available. An optional third argument supplies diagnostic text. Evaluates `condition` once and
+/// evaluates `msg` and the diagnostic text only on failure. When compiler exceptions are enabled,
+/// exceptions from diagnostic construction are caught and the diagnostic text is supplied as an
+/// empty string.
 #ifndef STRICT_ERROR_EXCEPTIONS
 #define ASSERT_STRICT_ALWAYS_MSG(condition, msg, ...) \
    ASSERT_STRICT_ABORT_ALWAYS_MSG(condition, msg __VA_OPT__(, __VA_ARGS__))
 #else
-#define ASSERT_STRICT_ALWAYS_MSG(condition, msg, ...)                              \
-   do {                                                                            \
-      if(!(condition)) {                                                           \
-         throw ::spp::StrictException{::spp::detail::assertion_message(            \
-            #condition,                                                            \
-            (msg),                                                                 \
-            __FILE__,                                                              \
-            __func__,                                                              \
-            __LINE__ __VA_OPT__(, STRICT_DETAIL_DIAGNOSTIC_STRING(__VA_ARGS__)))}; \
-      }                                                                            \
+#define ASSERT_STRICT_ALWAYS_MSG(condition, msg, ...)                                 \
+   do {                                                                               \
+      if(!(condition)) {                                                              \
+         try {                                                                        \
+            throw ::spp::StrictException{::spp::detail::assertion_message(            \
+               #condition,                                                            \
+               (msg),                                                                 \
+               __FILE__,                                                              \
+               __func__,                                                              \
+               __LINE__ __VA_OPT__(, STRICT_DETAIL_DIAGNOSTIC_STRING(__VA_ARGS__)))}; \
+         } catch(const ::std::bad_alloc&) {                                           \
+            throw ::spp::detail::fallback_assertion_exception;                        \
+         }                                                                            \
+      }                                                                               \
    } while(false)
 #endif
 
@@ -210,8 +247,7 @@ inline void print_assertion_message(const std::string_view condition, const std:
 
 /// @def ASSERT_STRICT_DEBUG_MSG(condition, msg, ...)
 /// @brief Debug check that either throws or aborts on failure.
-/// @details When `STRICT_DEBUG_OFF` is not defined, equivalent to
-/// `ASSERT_STRICT_ALWAYS_MSG` with the same arguments, including optional diagnostic text.
+/// @details When `STRICT_DEBUG_OFF` is not defined, equivalent to `ASSERT_STRICT_ALWAYS_MSG`.
 /// When `STRICT_DEBUG_OFF` is defined, it is a no-op.
 /// @note This check is independent of `NDEBUG`.
 #ifndef STRICT_DEBUG_OFF
