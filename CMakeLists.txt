@@ -1,4 +1,20 @@
 cmake_minimum_required(VERSION 3.21)
+
+option(STRICT_LINEAR_ALGEBRA "Enable linear algebra functionality." OFF)
+option(STRICT_BUILD_TESTS "Enable the compilation of tests." OFF)
+
+# vcpkg reads manifest features when project() loads its toolchain.
+if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR
+        AND (NOT DEFINED VCPKG_MANIFEST_DIR OR VCPKG_MANIFEST_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR))
+    if (STRICT_LINEAR_ALGEBRA)
+        list(APPEND VCPKG_MANIFEST_FEATURES linear-algebra)
+    endif ()
+    if (STRICT_BUILD_TESTS)
+        list(APPEND VCPKG_MANIFEST_FEATURES tests)
+    endif ()
+    list(REMOVE_DUPLICATES VCPKG_MANIFEST_FEATURES)
+endif ()
+
 project(strictpp VERSION 1.0 LANGUAGES CXX)
 
 
@@ -24,7 +40,6 @@ if (STRICT_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif ()
 
-option(STRICT_BUILD_TESTS "Enable the compilation of tests." OFF)
 if (STRICT_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

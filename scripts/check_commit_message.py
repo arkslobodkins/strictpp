@@ -18,7 +18,7 @@ WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
 PROJECT_WORDS = {
     "clang", "clion", "cmake", "cmakelists", "consteval", "constexpr", "cpp", "doxygen",
     "gcc", "hpp", "llvm", "namespace", "nodiscard", "noexcept", "pre", "readme", "strictpp", "txt",
-    "yaml",
+    "yaml", "vcpkg",
 }
 
 

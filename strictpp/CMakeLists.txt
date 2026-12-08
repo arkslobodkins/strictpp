@@ -16,19 +16,6 @@ function(strictpp_check_feature SOURCE STANDARD DEFINITION LIBRARIES RESULT)
 endfunction()
 
 
-function(strictpp_fetch_eigen)
-    include(FetchContent)
-    set(BUILD_TESTING OFF)
-    set(EIGEN_BUILD_DOC OFF)
-    # Make Eigen's older CMake project honor these scoped option values.
-    set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-
-    FetchContent_Declare(Eigen3 GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
-            GIT_TAG 3.4.0 GIT_SHALLOW TRUE GIT_PROGRESS TRUE)
-    FetchContent_MakeAvailable(Eigen3)
-endfunction()
-
-
 add_library(strictpp INTERFACE)
 add_library(strictpp::strictpp ALIAS strictpp)
 add_library(strictpp_core INTERFACE)
@@ -145,17 +132,16 @@ if (STRICT_QUAD_PRECISION)
 endif ()
 
 # 5.
-option(STRICT_LINEAR_ALGEBRA "Enable linear algebra functionality." OFF)
 if (STRICT_LINEAR_ALGEBRA)
     if (NOT TARGET Eigen3::Eigen)
-        find_package(Eigen3 3.4 CONFIG QUIET)
+        find_package(Eigen3 CONFIG REQUIRED)
+        if (NOT TARGET Eigen3::Eigen)
+            message(FATAL_ERROR "The Eigen3 package must provide the Eigen3::Eigen target.")
+        endif ()
     endif ()
 
-    if (NOT TARGET Eigen3::Eigen)
-        strictpp_fetch_eigen()
-    endif ()
-
-    target_link_libraries(strictpp INTERFACE Eigen3::Eigen)
+    # Resolve Eigen separately in the installed package so a parent can supply an unexported target.
+    target_link_libraries(strictpp INTERFACE $<BUILD_INTERFACE:Eigen3::Eigen>)
     target_compile_definitions(strictpp INTERFACE STRICT_ENABLE_EIGEN)
 endif ()
 # End of settings for strictpp.
