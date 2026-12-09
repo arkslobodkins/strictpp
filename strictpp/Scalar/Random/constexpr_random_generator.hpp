@@ -1,4 +1,5 @@
-// Arkadijs Slobodkins, 2023
+// Copyright (c) Arkadijs Slobodkins.
+// All rights reserved. See the project's LICENSE file for permitted uses.
 
 
 /// @file

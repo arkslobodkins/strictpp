@@ -1,4 +1,5 @@
-// Arkadijs Slobodkins, 2023
+// Copyright (c) Arkadijs Slobodkins.
+// All rights reserved. See the project's LICENSE file for permitted uses.
 
 
 /// @file
@@ -388,10 +389,10 @@ std::istream& operator>>(std::istream& is, T& x) {
 /// @brief Input stream operator for `Strict128` scalars.
 /// @details Reads a complete floating-point token that must be terminated by whitespace or EOF.
 /// Numeric conversion uses the current C numeric locale. Supports decimal, scientific, and
-/// hexadecimal notation. Rejects overflow and underflow to zero; nonzero subnormal results are
-/// accepted. Accepts case-insensitive `inf`, `infinity`, and `nan`, each optionally preceded by
-/// `+` or `-`, and NaN payload forms recognized by `strtoflt128`. Assigns the parsed value to `x`
-/// only on success. Otherwise, leaves `x` unchanged and triggers error handling.
+/// hexadecimal notation. Rejects overflow and underflow to zero. Accepts case-insensitive `inf`,
+/// `infinity`, and `nan`, each optionally preceded by `+` or `-`, and NaN payload forms (such as
+/// nan(123)) recognized by `strtoflt128`. Assigns the parsed value to `x` only on success.
+/// Otherwise, leaves `x` unchanged and triggers error handling.
 template <Quadruple Q>
 std::istream& operator>>(std::istream& is, Strict<Q>& x) {
    Q v;
@@ -424,12 +425,7 @@ std::ostream& operator<<(std::ostream& os, T x) {
 /// Uses the `uppercase` setting of `format` for exponents and special values.
 template <Quadruple Q>
 std::ostream& operator<<(std::ostream& os, Strict<Q> x) {
-   const detail::StreamFormatGuard guard{os};
-   return detail::write_value(os,
-                              Q{x},
-                              format.is_scientific().val(),
-                              format.precision<Q>().val(),
-                              format.is_uppercase().val());
+   return spp::operator<<(os, Q{x});
 }
 #endif
 

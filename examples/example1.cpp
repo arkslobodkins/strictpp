@@ -1,3 +1,6 @@
+// Copyright (c) Arkadijs Slobodkins.
+// All rights reserved. See the project's LICENSE file for permitted uses.
+
 // example1 demonstrates basic usage of Scalar types.
 
 

@@ -5,6 +5,8 @@ if (NOT TARGET GTest::gtest_main)
     endif ()
 endif ()
 
+# Avoid inheriting flags specified by the user with CMAKE_CXX_FLAGS.
+set(CMAKE_CXX_FLAGS "")
 
 file(GLOB_RECURSE CPPFILES CONFIGURE_DEPENDS "*.cpp")
 add_executable(strictpp_tests ${CPPFILES})

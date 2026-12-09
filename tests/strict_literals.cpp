@@ -1,3 +1,6 @@
+// Copyright (c) Arkadijs Slobodkins.
+// All rights reserved. See the project's LICENSE file for permitted uses.
+
 #include <strictpp/Scalar/Strict/strict_literals.hpp>
 
 #include <gtest/gtest.h>

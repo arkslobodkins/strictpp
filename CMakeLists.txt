@@ -54,9 +54,11 @@ install(TARGETS strictpp_core strictpp EXPORT strictppTargets COMPONENT headers)
 install(EXPORT strictppTargets FILE strictppTargets.cmake
         DESTINATION "${STRICTPP_INSTALL_CONFIGDIR}" NAMESPACE strictpp:: COMPONENT headers)
 
-# Install headers.
+# Install headers and license.
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/strictpp" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
         COMPONENT headers PATTERN "CMakeLists.txt" EXCLUDE)
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/strictpp"
+        COMPONENT headers)
 
 
 include(CMakePackageConfigHelpers)
