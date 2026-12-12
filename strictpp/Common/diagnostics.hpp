@@ -4,7 +4,7 @@
 
 /// @file
 /// @brief Implements `STRICT_VALUE_DIAG_STR` for internal diagnostic string formatting and
-/// provides a `DiagnosticFormatter` specialization for supported built-in types.
+/// provides a `DiagnosticFormatter` specializations for supported built-in types and `std::string`.
 /// @details Other types require a specialization of `spp::detail::DiagnosticFormatter`.
 
 
@@ -33,6 +33,14 @@ template <Builtin T>
 struct DiagnosticFormatter<T> {
    static void write(std::ostream& stream, T x) {
       format_diagnostics.write(stream, x);
+   }
+};
+
+
+template <>
+struct DiagnosticFormatter<std::string> {
+   static void write(std::ostream& stream, const std::string& x) {
+      stream << x;
    }
 };
 

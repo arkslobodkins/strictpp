@@ -12,6 +12,7 @@
 #include "strictpp/Common/builtin_IO.hpp"
 #include "strictpp/Common/builtin_traits.hpp"
 #include "strictpp/Common/common_traits.hpp"
+#include "strictpp/Common/diagnostics.hpp"
 #include "strictpp/Common/error.hpp"
 
 #include "auxiliary_types.hpp"
@@ -68,9 +69,10 @@ private:
 /// precision to preserve finite values when converted to a string and back. This guarantee does
 /// not generally hold in fixed notation. For `StrictBool`, `std::boolalpha` is enabled by default.
 /// Uppercase output is enabled by default.
-/// @note `Strict` IO operators restore the stream's formatting flags and precision after each
-/// operation, including when an exception is thrown. Stream error state is preserved, and width
-/// retains its normal one-operation behavior.
+/// @note `Strict` input operators leave the stream's formatting flags and precision unchanged.
+/// Output operators restore the stream's formatting flags and precision, including when an
+/// exception is thrown. Stream error state is preserved, and width retains its normal
+/// one-operation behavior.
 class StrictFormat {
 public:
    /// @brief Resets all settings to their default values.
@@ -190,6 +192,24 @@ private:
 };
 
 
+[[nodiscard]] inline std::string read_as_string(std::istream& is) {
+   std::string str;
+   is.width(0);
+   is >> str;
+   ASSERT_STRICT_ALWAYS(is);
+   return str;
+}
+
+
+[[nodiscard]] inline std::string to_lowercase(const std::string& str) {
+   std::string lower(str);
+   for(char& c : lower) {
+      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+   }
+   return lower;
+}
+
+
 } // namespace detail
 
 
@@ -205,23 +225,20 @@ inline detail::StrictFormat format;
 /// error handling.
 template <Boolean T>
 std::istream& operator>>(std::istream& is, Strict<T>& x) {
-   const detail::StreamFormatGuard guard{is};
-   is >> (format.is_boolalpha() ? std::boolalpha : std::noboolalpha);
-   std::string str;
-   is.width(0);
-   is >> str;
-   ASSERT_STRICT_ALWAYS(is);
+   const auto str = detail::read_as_string(is);
 
    std::istringstream input{str};
    input.imbue(is.getloc());
    input.flags(is.flags());
+   input >> (format.is_boolalpha() ? std::boolalpha : std::noboolalpha);
    T v;
    input >> v;
-   // Matching a Boolean name does not necessarily set eofbit.
+
+   // peek() is used because matching a Boolean name does not necessarily set eofbit.
    if(!input || (!input.eof() && input.peek() != std::char_traits<char>::eof())) {
       is.setstate(std::ios::failbit);
    }
-   ASSERT_STRICT_ALWAYS(is);
+   ASSERT_STRICT_ALWAYS_MSG(is, "", STRICT_VALUE_DIAG_STR(str));
    x = Strict{v};
    return is;
 }
@@ -229,16 +246,12 @@ std::istream& operator>>(std::istream& is, Strict<T>& x) {
 
 /// @brief Input stream operator for `Strict` integer scalars.
 /// @details Reads a complete integer token that must be terminated by whitespace or EOF, using the
-/// locale and integer base settings of `is`. Supports decimal, octal, and hexadecimal integers
-/// controlled by the standard library settings. Assigns the parsed value to `x` only if conversion
-/// succeeds without overflow. Otherwise, leaves `x` unchanged and triggers error handling.
+/// locale and integer base settings of `is`. The base can be set with `std::dec`, `std::oct`, or
+/// `std::hex`. Assigns the parsed value to `x` only if conversion succeeds without overflow.
+/// Otherwise, leaves `x` unchanged and triggers error handling.
 template <Integer T>
 std::istream& operator>>(std::istream& is, Strict<T>& x) {
-   const detail::StreamFormatGuard guard{is};
-   std::string str;
-   is.width(0);
-   is >> str;
-   ASSERT_STRICT_ALWAYS(is);
+   const auto str = detail::read_as_string(is);
 
    std::istringstream input{str};
    input.imbue(is.getloc());
@@ -251,7 +264,7 @@ std::istream& operator>>(std::istream& is, Strict<T>& x) {
    if(!input || !input.eof()) {
       is.setstate(std::ios::failbit);
    }
-   ASSERT_STRICT_ALWAYS(is);
+   ASSERT_STRICT_ALWAYS_MSG(is, "", STRICT_VALUE_DIAG_STR(str));
    x = Strict{v};
    return is;
 }
@@ -259,10 +272,11 @@ std::istream& operator>>(std::istream& is, Strict<T>& x) {
 
 /// @brief Input stream operator for `Strict` standard floating-point scalars.
 /// @details Reads a complete floating-point token that must be terminated by whitespace or EOF,
-/// using the locale of `is`. Supports decimal and scientific notation. Rejects overflow and
-/// underflow to zero; nonzero subnormal results are accepted. Accepts case-insensitive `inf`,
-/// `infinity`, and `nan`, each optionally preceded by `+` or `-`. Assigns the parsed value to `x`
-/// only on success. Otherwise, leaves `x` unchanged and triggers error handling.
+/// using the locale of `is`. Supports decimal and scientific notation, but does not support
+/// hexadecimal floating-point notation. Rejects overflow and underflow to zero; nonzero subnormal
+/// results are accepted. Accepts case-insensitive `inf`, `infinity`, and `nan`, each optionally
+/// preceded by `+` or `-`. Assigns the parsed value to `x` only on success. Otherwise, leaves `x`
+/// unchanged and triggers error handling.
 template <StandardFloating T>
 std::istream& operator>>(std::istream& is, Strict<T>& x) {
    static_assert(std::numeric_limits<T>::has_infinity,
@@ -270,22 +284,15 @@ std::istream& operator>>(std::istream& is, Strict<T>& x) {
    static_assert(std::numeric_limits<T>::has_quiet_NaN,
                  "Floating-point input requires quiet NaN support.");
 
-   const detail::StreamFormatGuard guard{is};
-   std::string str;
-   is.width(0);
-   is >> str;
-   ASSERT_STRICT_ALWAYS(is);
+   const auto str = detail::read_as_string(is);
 
-   T v;
-   std::string special = str;
-   for(char& c : special) {
-      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-   }
+   std::string special = detail::to_lowercase(str);
    const bool negative = special.front() == '-';
    if(special.front() == '+' || negative) {
       special.erase(0, 1);
    }
 
+   T v;
    if(special == "inf" || special == "infinity") {
       // Read infinity.
       const T infinity = std::numeric_limits<T>::infinity();
@@ -313,7 +320,7 @@ std::istream& operator>>(std::istream& is, Strict<T>& x) {
          }
       }
    }
-   ASSERT_STRICT_ALWAYS(is);
+   ASSERT_STRICT_ALWAYS_MSG(is, "", STRICT_VALUE_DIAG_STR(str));
    x = Strict{v};
    return is;
 }
@@ -379,7 +386,7 @@ std::istream& operator>>(std::istream& is, T& x) {
    if(p_end == s || p_end != s + str.size() || !valid_range) {
       is.setstate(std::ios::failbit);
    }
-   ASSERT_STRICT_ALWAYS(is);
+   ASSERT_STRICT_ALWAYS_MSG(is, "", STRICT_VALUE_DIAG_STR(str));
    x = value;
 
    return is;
