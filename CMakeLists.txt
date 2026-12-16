@@ -29,6 +29,7 @@ endif ()
 
 
 include(GNUInstallDirs)
+include(cmake/strictppCheckFeatures.cmake)
 
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/build-doxygen")

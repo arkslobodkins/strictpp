@@ -17,5 +17,7 @@ TEST(StrictLiterals, Verify) {
    static_assert(VALUE_OF(1._sf) == 1.F);
    static_assert(VALUE_OF(1._sd) == 1.);
    static_assert(VALUE_OF(1._sl) == 1.L);
+#ifdef STRICT_QUAD_PRECISION
    ASSERT_EQ(VALUE_OF(1._sq), 1.Q);
+#endif
 }
