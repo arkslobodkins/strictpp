@@ -10,6 +10,11 @@ repos:
         language: python
         additional_dependencies: [clang-format==21.1.8]
         types_or: [c, c++]
+      - id: check-copyright
+        name: Check C++ copyright headers
+        entry: python scripts/check_copyright.py
+        language: python
+        files: '\.(hpp|cpp)$'
       - id: doxygen
         name: Check Doxygen documentation
         entry: doxygen Doxyfile

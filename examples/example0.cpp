@@ -1,6 +1,7 @@
 // Copyright (c) Arkadijs Slobodkins.
 // All rights reserved. See the project's LICENSE file for permitted uses.
 
+
 // example0 demonstrates how Strict arithmetic types can help prevent errors
 // that arise when using built-in arithmetic types.
 
