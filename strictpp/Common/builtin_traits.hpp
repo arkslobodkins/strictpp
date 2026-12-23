@@ -3,8 +3,7 @@
 
 
 /// @file
-/// @brief Concepts and aliases for supported built-in types, with compile-time checks
-/// for required type sizes.
+/// @brief Concepts, aliases, and size requirements for supported built-in types.
 
 
 #pragma once
@@ -14,6 +13,7 @@
 #include "feature_support.hpp"
 
 #include <climits>
+#include <limits>
 
 
 namespace spp {
@@ -30,8 +30,14 @@ using float128 = __float128;
 #endif
 
 
-static_assert(sizeof(int) * CHAR_BIT >= 32, "strict++ requires at least 32-bit int.");
-static_assert(sizeof(long int) * CHAR_BIT >= 64, "strict++ requires at least 64-bit long int.");
+// Use std::numeric_limits instead of sizeof and CHAR_BIT because some algorithms may rely on the
+// exact range of the integer types.
+static_assert(std::numeric_limits<int>::digits == 31, "strict++ requires 32-bit int.");
+static_assert(std::numeric_limits<unsigned>::digits == 32,
+              "strict++ requires 32-bit unsigned int.");
+static_assert(std::numeric_limits<long>::digits == 63, "strict++ requires 64-bit long int.");
+static_assert(std::numeric_limits<unsigned long>::digits == 64,
+              "strict++ requires 64-bit unsigned long int.");
 
 
 /// @brief Identifies `int` or `long int`.
