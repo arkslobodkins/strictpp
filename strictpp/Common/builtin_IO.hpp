@@ -82,22 +82,4 @@ std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision,
 #endif
 
 
-class StrictFormatBuiltin {
-public:
-   template <Builtin T>
-   std::ostream& write(std::ostream& os, T x) const {
-      if constexpr(Boolean<T>) {
-         return write_value(os, x, true);
-      } else if constexpr(Integer<T>) {
-         return write_value(os, x, true);
-      } else {
-         return write_value(os, x, true, default_precision<T>, true);
-      }
-   }
-};
-
-
-constexpr inline StrictFormatBuiltin format_diagnostics;
-
-
 } // namespace spp::detail

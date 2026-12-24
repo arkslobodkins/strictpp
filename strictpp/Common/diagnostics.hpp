@@ -32,7 +32,13 @@ struct DiagnosticFormatter;
 template <Builtin T>
 struct DiagnosticFormatter<T> {
    static void write(std::ostream& stream, T x) {
-      format_diagnostics.write(stream, x);
+      if constexpr(Boolean<T>) {
+         write_value(stream, x, true);
+      } else if constexpr(Integer<T>) {
+         write_value(stream, x, true);
+      } else {
+         write_value(stream, x, true, default_precision<T>, true);
+      }
    }
 };
 
