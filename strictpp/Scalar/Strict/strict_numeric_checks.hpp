@@ -110,19 +110,22 @@ template <std::integral T, Floating U>
    requires(!Boolean<T>)
 constexpr void assert_valid_integer_conversion([[maybe_unused]] U x) {
 #ifndef STRICT_DEBUG_OFF
-   constexpr U upper = static_cast<U>(std::numeric_limits<T>::max() / 2 + 1) * U(2);
-   // The upper bound is an exact power of two, even when U cannot represent the integer maximum.
+   // Use float32 for 16-bit inputs so the integer bounds remain finite.
+   using F = std::conditional_t<Floating16<U>, float32, U>;
+   // Compute max + 1 exactly without overflowing the integer type or rounding max prematurely.
+   constexpr F upper = static_cast<F>(std::numeric_limits<T>::max() / 2 + 1) * F(2);
    if constexpr(std::is_signed_v<T>) {
-      constexpr U lower = -upper;
-      // At low precision, lower - 1 rounds to lower and no valid input lies below lower.
-      constexpr U lower_exclusive = lower - U(1);
+      constexpr F lower = -upper;
+      // Values in (lower - 1, lower) truncate to lower and are valid.
+      // If lower - 1 rounds to lower, use an inclusive lower bound instead.
+      constexpr F lower_exclusive = lower - F(1);
       ASSERT_STRICT_DEBUG_MSG(x < upper
                                  && (lower_exclusive == lower ? x >= lower : x > lower_exclusive),
                               "Floating-to-integer conversion is out of range or not finite.",
                               STRICT_VALUE_DIAG_STR(x, lower_exclusive, lower, upper));
    } else {
       // Negative fractions greater than -1 truncate to zero and are valid unsigned inputs.
-      ASSERT_STRICT_DEBUG_MSG(x > U(-1) && x < upper,
+      ASSERT_STRICT_DEBUG_MSG(x > F(-1) && x < upper,
                               "Floating-to-integer conversion is out of range or not finite.",
                               STRICT_VALUE_DIAG_STR(x, upper));
    }

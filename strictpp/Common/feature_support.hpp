@@ -31,6 +31,12 @@
 #endif
 
 
+// Make sure std::float16_t and std::bfloat16_t are available if STRICT_FLOAT16 is enabled.
+#if defined(STRICT_FLOAT16) && (!defined(__STDCPP_FLOAT16_T__) || !defined(__STDCPP_BFLOAT16_T__))
+#error STRICT_FLOAT16 requires compiler and target support for std::float16_t and std::bfloat16_t.
+#endif
+
+
 // C++23 constexpr <cmath> functions.
 #if defined(__cpp_lib_constexpr_cmath) && __cpp_lib_constexpr_cmath >= 202'202L
 #define CONSTEXPR_MATH_2023 constexpr

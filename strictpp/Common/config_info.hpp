@@ -37,6 +37,12 @@ inline void print_config_info() {
    std::cout << "quadruple precision: ON" << '\n';
 #endif
 
+#ifndef STRICT_FLOAT16
+   std::cout << "16-bit floating point: OFF" << '\n';
+#else
+   std::cout << "16-bit floating point: ON" << '\n';
+#endif
+
 #ifndef STRICT_STACKTRACE
    std::cout << "C++23 stacktrace: OFF" << '\n';
 #else

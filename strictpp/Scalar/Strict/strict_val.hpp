@@ -235,6 +235,10 @@ public:
 #ifdef STRICT_QUAD_PRECISION
    constexpr Strict<float128> sq() const noexcept;
 #endif
+#ifdef STRICT_FLOAT16
+   constexpr Strict<float16> sf16() const noexcept;
+   constexpr Strict<bfloat16> sbf16() const noexcept;
+#endif
 
 private:
    T val_;
@@ -304,6 +308,10 @@ public:
    constexpr Strict<long double> sld() const noexcept;
 #ifdef STRICT_QUAD_PRECISION
    constexpr Strict<float128> sq() const noexcept;
+#endif
+#ifdef STRICT_FLOAT16
+   constexpr Strict<float16> sf16() const noexcept;
+   constexpr Strict<bfloat16> sbf16() const noexcept;
 #endif
 
 private:
@@ -478,6 +486,20 @@ constexpr Strict<float128> Strict<T>::sq() const noexcept {
 #endif
 
 
+#ifdef STRICT_FLOAT16
+template <Builtin T>
+constexpr Strict<float16> Strict<T>::sf16() const noexcept {
+   return strict_cast<float16>(val_);
+}
+
+
+template <Builtin T>
+constexpr Strict<bfloat16> Strict<T>::sbf16() const noexcept {
+   return strict_cast<bfloat16>(val_);
+}
+#endif
+
+
 // Conversion members for boolean template specialization.
 
 constexpr Strict<bool> Strict<bool>::sb() const noexcept {
@@ -523,6 +545,18 @@ constexpr Strict<long double> Strict<bool>::sld() const noexcept {
 #ifdef STRICT_QUAD_PRECISION
 constexpr Strict<float128> Strict<bool>::sq() const noexcept {
    return strict_cast<float128>(val_);
+}
+#endif
+
+
+#ifdef STRICT_FLOAT16
+constexpr Strict<float16> Strict<bool>::sf16() const noexcept {
+   return strict_cast<float16>(val_);
+}
+
+
+constexpr Strict<bfloat16> Strict<bool>::sbf16() const noexcept {
+   return strict_cast<bfloat16>(val_);
 }
 #endif
 

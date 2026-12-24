@@ -15,6 +15,10 @@
 #include <climits>
 #include <limits>
 
+#ifdef STRICT_FLOAT16
+#include <stdfloat>
+#endif
+
 
 namespace spp {
 
@@ -27,6 +31,11 @@ using float64 = double;
 #ifdef STRICT_QUAD_PRECISION
 static_assert(sizeof(__float128) * CHAR_BIT == 128, "strict++ requires 128-bit __float128.");
 using float128 = __float128;
+#endif
+
+#ifdef STRICT_FLOAT16
+using float16 = std::float16_t;
+using bfloat16 = std::bfloat16_t;
 #endif
 
 
@@ -72,10 +81,19 @@ template <typename T> concept Quadruple = false;
 #endif
 
 
+/// @brief Identifies `float16` and `bfloat16` when `STRICT_FLOAT16` is enabled.
+/// @details Remains defined as `false` when `STRICT_FLOAT16` is disabled,
+/// so generic code can use `Floating16<T>` without preprocessor guards.
+/// Const-qualified, volatile-qualified, and reference types are rejected.
+#ifdef STRICT_FLOAT16
+template <typename T> concept Floating16 = SameAs<T, std::float16_t> || SameAs<T, std::bfloat16_t>;
+#else
+template <typename T> concept Floating16 = false;
+#endif
+
+
 /// @brief Identifies supported floating-point types.
-/// @details Accepts `StandardFloating` types and, when `STRICT_QUAD_PRECISION` is enabled,
-/// `float128`.
-template <typename T> concept Floating = StandardFloating<T> || Quadruple<T>;
+template <typename T> concept Floating = StandardFloating<T> || Quadruple<T> || Floating16<T>;
 
 
 /// @brief Identifies types satisfying `Floating` or `Integer`; `bool` is excluded.
@@ -94,8 +112,7 @@ template <typename T> concept Builtin = Boolean<T> || Real<T>;
 
 
 /// @brief Identifies supported built-in types other than `float128`.
-/// @details Accepts `Boolean`, `Integer`, or `StandardFloating` types.
-template <typename T> concept NotQuadruple = Boolean<T> || Integer<T> || StandardFloating<T>;
+template <typename T> concept NotQuadruple = Builtin<T> && !Quadruple<T>;
 
 
 } // namespace spp

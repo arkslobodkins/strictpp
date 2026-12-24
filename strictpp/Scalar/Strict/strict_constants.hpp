@@ -43,11 +43,17 @@ template <Real T>
 constexpr inline Strict<T> Thousand = strict_cast<T>(1'000);
 
 
+/// @note `Million` is exactly representable by all supported floating-point types except 16-bit
+/// floats.
 template <Real T>
+   requires(!Floating16<T>)
 constexpr inline Strict<T> Million = strict_cast<T>(1'000'000);
 
 
+/// @note `Billion` is exactly representable by all supported floating-point types except 16-bit
+/// floats.
 template <Real T>
+   requires(!Floating16<T>)
 constexpr inline Strict<T> Billion = strict_cast<T>(1'000'000'000);
 
 

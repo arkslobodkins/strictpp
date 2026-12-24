@@ -5,10 +5,10 @@
 /// @file
 /// @brief User-defined literals for constructing `Strict` values with range checks.
 /// @details Provides additional safety compared to C++ numeric literals.
-/// In particular, integer and standard floating-point literals reject out-of-range values
-/// at compile time. The `_sf` and `_sd` literals also detect underflow to zero during
-/// conversion from `long double` at compile time. The `_sq` literal performs its conversion
-/// and range checks at runtime.
+/// In particular, integer, standard floating-point, and 16-bit floating-point literals reject
+/// out-of-range values at compile time. The `_sf`, `_sd`, `_sf16`, and `_sbf16` literals also
+/// detect underflow to zero during conversion from `long double` at compile time. The `_sq`
+/// literal performs its conversion and range checks at runtime.
 
 
 #pragma once
@@ -124,6 +124,38 @@ consteval Strict<long double> operator""_sl(long double x) {
                             "long double literal must be finite.");
    return Strict{x};
 }
+
+
+#ifdef STRICT_FLOAT16
+/// @brief Converts a floating-point literal to `Strict<float16>`.
+/// @pre `x` is within the finite `float16` range and conversion does not underflow to zero.
+/// @note The compiler first rounds the literal to `long double`;
+/// underflow to zero during that initial conversion cannot be detected here.
+consteval Strict<float16> operator""_sf16(long double x) {
+   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<float16>.val() <= x
+                               && x <= constants::highest<float16>.val(),
+                            "float16 literal is out of range.");
+   const auto converted = static_cast<float16>(x);
+   ASSERT_STRICT_ALWAYS_MSG(!(converted == 0.0F16 && x != 0.0L),
+                            "float16 literal underflowed to zero.");
+   return Strict{converted};
+}
+
+
+/// @brief Converts a floating-point literal to `Strict<bfloat16>`.
+/// @pre `x` is within the finite `bfloat16` range and conversion does not underflow to zero.
+/// @note The compiler first rounds the literal to `long double`;
+/// underflow to zero during that initial conversion cannot be detected here.
+consteval Strict<bfloat16> operator""_sbf16(long double x) {
+   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<bfloat16>.val() <= x
+                               && x <= constants::highest<bfloat16>.val(),
+                            "bfloat16 literal is out of range.");
+   const auto converted = static_cast<bfloat16>(x);
+   ASSERT_STRICT_ALWAYS_MSG(!(converted == 0.0BF16 && x != 0.0L),
+                            "bfloat16 literal underflowed to zero.");
+   return Strict{converted};
+}
+#endif
 
 
 } // namespace spp::inline literals

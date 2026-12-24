@@ -30,11 +30,16 @@ namespace spp::detail {
 template <Floating T>
 constexpr inline int default_precision = std::numeric_limits<T>::max_digits10 - 1;
 
-constexpr inline int default_quad_precision = 35;
-
 #ifdef STRICT_QUAD_PRECISION
 template <>
-constexpr inline int default_precision<float128> = default_quad_precision;
+constexpr inline int default_precision<float128> = 35;
+#endif
+
+#ifdef STRICT_FLOAT16
+// Four significant digits round the maximum finite bfloat16 value above its range,
+// causing stream extraction to fail. Use five significant digits for round trips.
+template <>
+constexpr inline int default_precision<bfloat16> = 4;
 #endif
 
 
@@ -51,7 +56,8 @@ std::ostream& write_value(std::ostream& os, T x, bool uppercase) {
 }
 
 
-template <StandardFloating T>
+template <typename T>
+   requires StandardFloating<T> || Floating16<T>
 std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision, bool uppercase) {
    os << (uppercase ? std::uppercase : std::nouppercase) << std::showpos << std::showpoint
       << std::setprecision(precision);

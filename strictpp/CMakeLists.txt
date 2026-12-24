@@ -52,31 +52,10 @@ endif ()
 # 3.
 option(STRICT_STACKTRACE "Enable strictpp stacktrace support." OFF)
 if (STRICT_STACKTRACE)
-    set(STACKTRACE_SOURCE
-            [=[
-      #include <strictpp/Common/common.hpp>
-      int main() {
-         spp::detail::print_stacktrace();
-         return 0;
-      }
-   ]=])
-    strictpp_check_feature("${STACKTRACE_SOURCE}" 23 STRICT_STACKTRACE "" STACKTRACE_SUPPORTED)
-    set(STRICT_STACKTRACE_LIBRARY "")
-    if (NOT STACKTRACE_SUPPORTED)
-        foreach (LIBRARY IN ITEMS stdc++exp stdc++_libbacktrace)
-            string(REPLACE "++" "XX" LIBRARY_ID "${LIBRARY}")
-            string(TOUPPER "STRICT_STACKTRACE_SUPPORTED_WITH_${LIBRARY_ID}" RESULT)
-            strictpp_check_feature("${STACKTRACE_SOURCE}" 23 STRICT_STACKTRACE ${LIBRARY} ${RESULT})
-            if (${RESULT})
-                set(STACKTRACE_SUPPORTED TRUE)
-                set(STRICT_STACKTRACE_LIBRARY ${LIBRARY})
-                break()
-            endif ()
-        endforeach ()
-    endif ()
-    if (NOT STACKTRACE_SUPPORTED)
-        message(FATAL_ERROR "STRICT_STACKTRACE requires working C++23 stacktrace support, "
-                "including any required standard library support library.")
+    strictpp_check_stacktrace(STRICTPP_STACKTRACE_SUPPORTED STRICT_STACKTRACE_LIBRARY)
+    if (NOT STRICTPP_STACKTRACE_SUPPORTED)
+        message(FATAL_ERROR "STRICT_STACKTRACE requires working C++23 std::stacktrace support "
+                "and any additional libraries required for linking.")
     endif ()
 
     target_compile_features(strictpp INTERFACE cxx_std_23)
@@ -103,6 +82,19 @@ if (STRICT_QUAD_PRECISION)
 endif ()
 
 # 5.
+option(STRICT_FLOAT16 "Enable C++23 16-bit floating-point types." OFF)
+if (STRICT_FLOAT16)
+    strictpp_check_float16(STRICTPP_FLOAT16_SUPPORTED)
+    if (NOT STRICTPP_FLOAT16_SUPPORTED)
+        message(FATAL_ERROR "STRICT_FLOAT16 requires working C++23 support for "
+                "std::float16_t and std::bfloat16_t.")
+    endif ()
+
+    target_compile_features(strictpp INTERFACE cxx_std_23)
+    target_compile_definitions(strictpp INTERFACE STRICT_FLOAT16)
+endif ()
+
+# 6.
 if (STRICT_LINEAR_ALGEBRA)
     if (NOT TARGET Eigen3::Eigen)
         find_package(Eigen3 CONFIG REQUIRED)

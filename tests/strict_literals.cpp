@@ -21,4 +21,8 @@ TEST(StrictLiterals, Verify) {
 #ifdef STRICT_QUAD_PRECISION
    ASSERT_EQ(VALUE_OF(1._sq), 1.Q);
 #endif
+#ifdef STRICT_FLOAT16
+   static_assert(VALUE_OF(1._sf16) == 1.F16);
+   static_assert(VALUE_OF(1._sbf16) == 1.BF16);
+#endif
 }

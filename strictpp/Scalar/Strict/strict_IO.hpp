@@ -20,6 +20,7 @@
 #include "strict_traits.hpp"
 #include "strict_val.hpp"
 
+#include <array>
 #include <cctype>
 #include <ios>
 #include <istream>
@@ -80,10 +81,7 @@ public:
       boolalpha_ = true_sb;
       scientific_ = true_sb;
       uppercase_ = true_sb;
-      precision_[0] = default_precision<float>;
-      precision_[1] = default_precision<double>;
-      precision_[2] = default_precision<long double>;
-      precision_[3] = default_quad_precision;
+      precision_ = default_precisions;
       return *this;
    }
 
@@ -118,71 +116,68 @@ public:
    /// decimal point.
    template <Floating T>
    StrictInt precision() const noexcept {
-      if constexpr(SameAs<T, float>) {
-         return Strict{precision_[0]};
-      } else if constexpr(SameAs<T, double>) {
-         return Strict{precision_[1]};
-      } else if constexpr(SameAs<T, long double>) {
-         return Strict{precision_[2]};
-      } else {
-         return Strict{precision_[3]};
-      }
+      return Strict{precision_[precision_index<T>()]};
    }
 
    /// @brief Sets the same precision for all floating-point types, defined as the number of digits
    /// after the decimal point.
    /// @pre The value of `digits` is representable as `int`.
    StrictFormat& precision(ImplicitNonNegativeInt digits) {
-      const int precision = checked_precision(digits);
-      precision_[0] = precision;
-      precision_[1] = precision;
-      precision_[2] = precision;
-      precision_[3] = precision;
+      precision_.fill(checked_precision(digits));
       return *this;
    }
 
-   /// @brief Sets the precision only for `Strict<float>`, defined as the number of digits after the
+   /// @brief Sets the precision only for `Strict<T>`, defined as the number of digits after the
    /// decimal point.
    /// @pre The value of `digits` is representable as `int`.
-   StrictFormat& precision_float(ImplicitNonNegativeInt digits) {
-      precision_[0] = checked_precision(digits);
+   template <Floating T>
+   StrictFormat& precision(ImplicitNonNegativeInt digits) {
+      precision_[precision_index<T>()] = checked_precision(digits);
       return *this;
    }
-
-   /// @brief Sets the precision only for `Strict<double>`, defined as the number of digits after
-   /// the decimal point.
-   /// @pre The value of `digits` is representable as `int`.
-   StrictFormat& precision_double(ImplicitNonNegativeInt digits) {
-      precision_[1] = checked_precision(digits);
-      return *this;
-   }
-
-   /// @brief Sets the precision only for `Strict<long double>`, defined as the number of digits
-   /// after the decimal point.
-   /// @pre The value of `digits` is representable as `int`.
-   StrictFormat& precision_long_double(ImplicitNonNegativeInt digits) {
-      precision_[2] = checked_precision(digits);
-      return *this;
-   }
-
-#ifdef STRICT_QUAD_PRECISION
-   /// @brief Sets the precision only for `Strict<float128>`, defined as the number of digits after
-   /// the decimal point.
-   /// @pre The value of `digits` is representable as `int`.
-   StrictFormat& precision_quad(ImplicitNonNegativeInt digits) {
-      precision_[3] = checked_precision(digits);
-      return *this;
-   }
-#endif
 
 private:
    StrictBool boolalpha_{true};
    StrictBool scientific_{true};
    StrictBool uppercase_{true};
-   int precision_[4]{default_precision<float>,
-                     default_precision<double>,
-                     default_precision<long double>,
-                     default_quad_precision};
+   std::array<int, 6> precision_ = default_precisions;
+
+   static constexpr std::array<int, 6> default_precisions{default_precision<float>,
+                                                          default_precision<double>,
+                                                          default_precision<long double>,
+#ifdef STRICT_QUAD_PRECISION
+                                                          default_precision<float128>,
+#else
+                                                          0,
+#endif
+#ifdef STRICT_FLOAT16
+                                                          default_precision<float16>,
+                                                          default_precision<bfloat16>
+#else
+                                                          0,
+                                                          0
+#endif
+   };
+
+   template <Floating T>
+   [[nodiscard]] static consteval int precision_index() {
+      if constexpr(SameAs<T, float>) {
+         return 0;
+      } else if constexpr(SameAs<T, double>) {
+         return 1;
+      } else if constexpr(SameAs<T, long double>) {
+         return 2;
+      } else if constexpr(Quadruple<T>) {
+         return 3;
+      }
+#ifdef STRICT_FLOAT16
+      else if constexpr(SameAs<T, float16>) {
+         return 4;
+      } else if constexpr(SameAs<T, bfloat16>) {
+         return 5;
+      }
+#endif
+   }
 
    [[nodiscard]] static constexpr int checked_precision(ImplicitNonNegativeInt digits) {
       ASSERT_STRICT_ALWAYS_MSG(digits.get().val() <= std::numeric_limits<int>::max(),
@@ -270,14 +265,15 @@ std::istream& operator>>(std::istream& is, Strict<T>& x) {
 }
 
 
-/// @brief Input stream operator for `Strict` standard floating-point scalars.
+/// @brief Input stream operator for `Strict` standard and 16-bit floating-point scalars.
 /// @details Reads a complete floating-point token that must be terminated by whitespace or EOF,
 /// using the locale of `is`. Supports decimal and scientific notation, but does not support
 /// hexadecimal floating-point notation. Rejects overflow and underflow to zero; nonzero subnormal
 /// results are accepted. Accepts case-insensitive `inf`, `infinity`, and `nan`, each optionally
 /// preceded by `+` or `-`. Assigns the parsed value to `x` only on success. Otherwise, leaves `x`
 /// unchanged and triggers error handling.
-template <StandardFloating T>
+template <typename T>
+   requires StandardFloating<T> || Floating16<T>
 std::istream& operator>>(std::istream& is, Strict<T>& x) {
    static_assert(std::numeric_limits<T>::has_infinity,
                  "Floating-point input requires infinity support.");
@@ -346,11 +342,12 @@ std::ostream& operator<<(std::ostream& os, Strict<T> x) {
 }
 
 
-/// @brief Output stream operator for `Strict` standard floating-point scalars.
+/// @brief Output stream operator for `Strict` standard and 16-bit floating-point scalars.
 /// @details Uses the `scientific` setting of `format` to select scientific or fixed notation.
 /// Uses the precision configured for `T` in `format`, expressed as digits after the decimal point.
 /// Uses the `uppercase` setting of `format` for exponents and special values.
-template <StandardFloating T>
+template <typename T>
+   requires StandardFloating<T> || Floating16<T>
 std::ostream& operator<<(std::ostream& os, Strict<T> x) {
    const detail::StreamFormatGuard guard{os};
    return detail::write_value(os,

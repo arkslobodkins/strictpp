@@ -22,6 +22,15 @@ else ()
     message(STATUS "strictpp tests: quad precision unavailable.")
 endif ()
 
+strictpp_check_float16(STRICTPP_TEST_FLOAT16_SUPPORTED)
+if (STRICTPP_TEST_FLOAT16_SUPPORTED)
+    message(STATUS "strictpp tests: 16-bit floating-point types enabled.")
+    target_compile_definitions(strictpp_tests PRIVATE STRICT_FLOAT16)
+    target_compile_features(strictpp_tests PRIVATE cxx_std_23)
+else ()
+    message(STATUS "strictpp tests: 16-bit floating-point types unavailable.")
+endif ()
+
 if (CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND NOT MSVC)
     target_compile_options(strictpp_tests PRIVATE
             "$<$<CONFIG:Debug>:-Wall;-Wextra;-fno-omit-frame-pointer;-fsanitize=address>")

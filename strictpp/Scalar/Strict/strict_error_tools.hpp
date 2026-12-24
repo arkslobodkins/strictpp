@@ -32,6 +32,15 @@ struct [[nodiscard]] DefaultTol {
 };
 
 
+/// @brief Default tolerance specialization for 16-bit floating-point types.
+/// The default tolerance of 100 * epsilon would be too large for 16-bit floating-point types.
+template <typename T>
+   requires Floating16<T>
+struct [[nodiscard]] DefaultTol<T> {
+   static constexpr Strict<T> value = strict_cast<T>(8) * constants::epsilon<T>;
+};
+
+
 /// @brief Tests whether `x` and `y` are within the absolute tolerance `tol`.
 /// Avoids overflow for inputs of opposite signs and takes additional care when
 /// `abss(x - y)` is near `tol`.
