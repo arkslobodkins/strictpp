@@ -6,7 +6,7 @@
 /// @brief Random value generation for `Builtin`, `Strict`, and `Complex` values.
 /// @details All overloads share a thread-local `std::mt19937` engine initialized from
 /// `std::random_device`.
-/// @see `spp::detail::RandomGenerator` for endpoint behavior and quadruple-precision limitations.
+/// @see `spp::detail::RandomGenerator` for endpoint behavior and precision limitations.
 
 
 #pragma once
@@ -85,6 +85,7 @@ StrictComplex<T> complex_rands_not0(const StrictComplex<T>& low, const StrictCom
 /// @brief Generates a random value on the interval [low, high].
 /// @pre `low <= high`.
 /// @pre For standard floating-point types, `low`, `high`, and `high - low` are finite.
+/// @pre For `float16` and `bfloat16`, the bounds and their difference must be finite in `float`.
 /// @pre For quadruple precision, the bounds converted to `long double` and their difference are
 /// finite.
 template <Real T>

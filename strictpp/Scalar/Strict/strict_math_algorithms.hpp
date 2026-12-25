@@ -191,75 +191,73 @@ template <Floating T>
    using Pair = use::Pair<Strict<T>>;
 
    ASSERT_STRICT_DEBUG(p.get() >= 0_sl, STRICT_VALUE_DIAG_STR(p.get()));
-   const long int exponent = p.get().val();
+   const long int exp = p.get().val();
 
-   if(exponent == 0) {
+   if(exp == 0) {
       return Pair{One<T>, Zero<T>};
 
-   } else if(exponent == 1) {
+   } else if(exp == 1) {
       return Pair{x, Zero<T>};
    }
 
-   const auto [sq, sq_res] = two_prods(x, x);
-   if(exponent == 2) {
-      return Pair{sq, sq_res};
+   const auto [x2, x2_res] = two_prods(x, x);
+   if(exp == 2) {
+      return Pair{x2, x2_res};
 
-   } else if(exponent == 3) {
-      const auto [power, final_res] = two_prods(sq, x);
-      return Pair{power, x * sq_res + final_res};
+   } else if(exp == 3) {
+      const auto [power, final_res] = two_prods(x2, x);
+      return Pair{power, x * x2_res + final_res};
 
-   } else if(exponent == 4) {
-      const auto [fourth_power, fourth_res] = two_prods(sq, sq);
-      return Pair{fourth_power, strict_cast<T>(2) * sq * sq_res + fourth_res};
+   } else if(exp == 4) {
+      const auto [x4, x4_res] = two_prods(x2, x2);
+      return Pair{x4, strict_cast<T>(2) * x2 * x2_res + x4_res};
 
-   } else if(exponent == 5) {
-      const auto [fourth_power, fourth_res] = two_prods(sq, sq);
-      const auto [power, final_res] = two_prods(fourth_power, x);
-      return Pair{power, strict_cast<T>(2) * x * sq * sq_res + x * fourth_res + final_res};
+   } else if(exp == 5) {
+      const auto [x4, x4_res] = two_prods(x2, x2);
+      const auto [power, final_res] = two_prods(x4, x);
+      return Pair{power, strict_cast<T>(2) * x * x2 * x2_res + x * x4_res + final_res};
 
    } else {
-      const long int half_exponent = exponent / 2;
-      const long int residual_count = half_exponent - 1;
+      const long int half_exp = exp / 2;
+      const long int n = half_exp - 1;
 
       // Allocate both temporary arrays in one buffer.
-      const auto workspace = std::make_unique<Strict<T>[]>(to_size_t(2 * residual_count));
-      // powers[i] approximates sq^i.
+      const auto workspace = std::make_unique<Strict<T>[]>(to_size_t(2 * n));
+      // powers[i] approximates x2^i.
       Strict<T>* const powers = workspace.get();
       // residuals[j] is the local residual from multiplying the computed approximation
-      // of sq^(j + 1) by sq to obtain that of sq^(j + 2); it excludes earlier errors.
-      Strict<T>* const residuals = workspace.get() + residual_count;
+      // of x2^(j + 1) by x2 to obtain that of x2^(j + 2); it excludes earlier errors.
+      Strict<T>* const residuals = workspace.get() + n;
       powers[0] = One<T>;
-      powers[1] = sq;
-      for(auto i = 2L; i < residual_count; ++i) {
-         const auto [next_power, step_res] = two_prods(powers[i - 1], sq);
+      powers[1] = x2;
+      for(auto i = 2L; i < n; ++i) {
+         const auto [next_power, step_res] = two_prods(powers[i - 1], x2);
          powers[i] = next_power;
          residuals[i - 2] = step_res;
       }
-      const auto [previous_power, previous_res] = two_prods(powers[residual_count - 1], sq);
-      residuals[residual_count - 2] = previous_res;
-      const auto [even_power, even_res] = two_prods(previous_power, sq);
-      residuals[residual_count - 1] = even_res;
+      const auto [prev_power, prev_res] = two_prods(powers[n - 1], x2);
+      residuals[n - 2] = prev_res;
+      const auto [even_power, even_res] = two_prods(prev_power, x2);
+      residuals[n - 1] = even_res;
 
-      // Weight each residual by the remaining power of sq: the residual at index
-      // residual_count - 1 - i has i multiplications by sq remaining.
+      // Weight each residual by the remaining power of x2: the residual at index
+      // n - 1 - i has i multiplications by x2 remaining.
       // For lower precision types, accumulate in double precision to reduce the risk of overflow.
       using R = std::conditional_t<Floating16<T> || SameAs<T, float32>, float64, T>;
-      Strict<R> correction_sum{};
-      for(auto i = 0L; i < residual_count; ++i) {
-         correction_sum +=
-            strict_cast<R>(powers[i]) * strict_cast<R>(residuals[residual_count - 1 - i]);
+      Strict<R> corr_sum{};
+      for(auto i = 0L; i < n; ++i) {
+         corr_sum += strict_cast<R>(powers[i]) * strict_cast<R>(residuals[n - 1 - i]);
       }
-      // Multiply by sq_res first to reduce the risk of overflow.
-      const Strict<R> correction =
-         strict_cast<R>(half_exponent) * strict_cast<R>(sq_res) * strict_cast<R>(previous_power)
-         + correction_sum;
+      // Multiply by x2_res first to reduce the risk of overflow.
+      const Strict<R> corr =
+         strict_cast<R>(half_exp) * strict_cast<R>(x2_res) * strict_cast<R>(prev_power) + corr_sum;
 
-      if(exponent % 2 == 0) {
-         return Pair{even_power, strict_cast<T>(correction)};
+      if(exp % 2 == 0) {
+         return Pair{even_power, strict_cast<T>(corr)};
       } else {
          const auto [odd_power, final_res] = two_prods(even_power, x);
          return Pair{odd_power,
-                     strict_cast<T>(strict_cast<R>(x) * correction + strict_cast<R>(final_res))};
+                     strict_cast<T>(strict_cast<R>(x) * corr + strict_cast<R>(final_res))};
       }
    }
 }

@@ -69,6 +69,8 @@ inline auto construct_quad_distribution(Strict128 low, Strict128 high) {
 /// @details Integer and Boolean generators use the closed interval [low, high]. Standard
 /// floating-point generators use the half-open interval [low, high) when `low < high`, but some
 /// standard library implementations may incorrectly include `high`. Equal bounds return `low`.
+/// @note For `float16` and `bfloat16`, the generator samples in `float` and converts the sample
+/// to `T`. A sample below `high` can round to `high` during conversion.
 /// @note Quadruple-precision generation uses a `long double` distribution and clamps converted
 /// values to [low, high]. Distinct nearby bounds may round to the same `long double` value,
 /// causing the generator to return a single value.
@@ -109,6 +111,29 @@ public:
 private:
    mutable std::uniform_int_distribution<int> dst_;
 };
+
+
+#ifdef STRICT_FLOAT16
+/// @copydoc spp::detail::RandomGenerator
+template <Floating16 T>
+class RandomGenerator<T> {
+public:
+   /// @pre `low <= high`.
+   /// @pre The bounds converted to `float` and their difference are finite.
+   RandomGenerator(Strict<T> low, Strict<T> high)
+      : dst_{construct_distribution(low.sf(), high.sf())} {
+   }
+
+   Strict<T> random() const {
+      // Clamping is not needed since the 16-bit low and high constructor parameters are exactly
+      // representable in float. Thus, generated values are guaranteed to lie inside the interval.
+      return strict_cast<T>(dst_(random_engine()));
+   }
+
+private:
+   mutable std::uniform_real_distribution<float> dst_;
+};
+#endif
 
 
 #ifdef STRICT_FLOAT128
