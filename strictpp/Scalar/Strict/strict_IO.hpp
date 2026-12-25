@@ -175,7 +175,7 @@ private:
       } else if constexpr(SameAs<T, bfloat16>) {
          return 4;
 #endif
-      } else if constexpr(Quadruple<T>) {
+      } else if constexpr(Floating128<T>) {
          return 5;
       }
    }
@@ -364,7 +364,7 @@ std::ostream& operator<<(std::ostream& os, Strict<T> x) {
 /// @copydetails operator>>(std::istream&, Strict<Q>&)
 /// @note Since `float128` is a built-in type, argument-dependent lookup does not find this
 /// overload in `spp`. Bring it into scope with `using spp::operator>>;` for raw `float128` input.
-template <Quadruple T>
+template <Floating128 T>
 std::istream& operator>>(std::istream& is, T& x) {
    const auto str = detail::read_as_string(is);
    std::string_view token{str};
@@ -404,7 +404,7 @@ std::istream& operator>>(std::istream& is, T& x) {
 /// recognized by `std::from_chars`. An optional `+` or `-` may precede any value.
 /// Assigns the parsed value to `x` only on success. Otherwise, leaves `x` unchanged and
 /// triggers error handling.
-template <Quadruple Q>
+template <Floating128 Q>
 std::istream& operator>>(std::istream& is, Strict<Q>& x) {
    Q v;
    spp::operator>>(is, v);
@@ -418,7 +418,7 @@ std::istream& operator>>(std::istream& is, Strict<Q>& x) {
 /// @copydetails operator<<(std::ostream&, Strict<Q>)
 /// @note Since `float128` is a built-in type, argument-dependent lookup does not find this
 /// overload in `spp`. Bring it into scope with `using spp::operator<<;` for raw `float128` output.
-template <Quadruple T>
+template <Floating128 T>
 std::ostream& operator<<(std::ostream& os, T x) {
    const detail::StreamFormatGuard guard{os};
    return detail::write_value(os,
@@ -434,7 +434,7 @@ std::ostream& operator<<(std::ostream& os, T x) {
 /// Uses the precision configured for `float128` in `format`, expressed as digits after the
 /// decimal point. Numeric formatting is locale-independent.
 /// Uses the `uppercase` setting of `format` for exponents and special values.
-template <Quadruple Q>
+template <Floating128 Q>
 std::ostream& operator<<(std::ostream& os, Strict<Q> x) {
    return spp::operator<<(os, Q{x});
 }

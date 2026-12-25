@@ -82,17 +82,17 @@ template <typename T> concept Floating16 = false;
 
 /// @brief Identifies `float128` when available.
 /// @details Remains defined as `false` when `float128` is unavailable,
-/// so generic code can use `Quadruple<T>` without preprocessor guards.
+/// so generic code can use `Floating128<T>` without preprocessor guards.
 /// Const-qualified, volatile-qualified, and reference types are rejected.
 #ifdef STRICT_FLOAT128
-template <typename T> concept Quadruple = SameAs<T, float128>;
+template <typename T> concept Floating128 = SameAs<T, float128>;
 #else
-template <typename T> concept Quadruple = false;
+template <typename T> concept Floating128 = false;
 #endif
 
 
 /// @brief Identifies supported floating-point types.
-template <typename T> concept Floating = StandardFloating<T> || Floating16<T> || Quadruple<T>;
+template <typename T> concept Floating = StandardFloating<T> || Floating16<T> || Floating128<T>;
 
 
 /// @brief Identifies types satisfying `Floating` or `Integer`; `bool` is excluded.

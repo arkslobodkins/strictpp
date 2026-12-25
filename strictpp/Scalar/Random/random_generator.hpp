@@ -113,7 +113,7 @@ private:
 
 #ifdef STRICT_FLOAT128
 /// @copydoc spp::detail::RandomGenerator
-template <Quadruple T>
+template <Floating128 T>
 class RandomGenerator<T> {
 public:
    /// @pre `low <= high`.

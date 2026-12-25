@@ -60,7 +60,7 @@ std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision,
 
 
 #ifdef STRICT_FLOAT128
-template <Quadruple T>
+template <Floating128 T>
 std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision, bool uppercase) {
    if(scientific) {
       return os << (uppercase ? std::format("{:+#.{}E}", x, precision)

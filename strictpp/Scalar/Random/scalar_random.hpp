@@ -40,7 +40,7 @@ template <Real T>
 Strict<T> rands_not0(Strict<T> low, Strict<T> high) {
    ASSERT_STRICT_DEBUG_MSG(!(is_zero(low) && is_zero(high)),
                            "Cannot generate a nonzero value from [0, 0].");
-   if constexpr(Quadruple<T>) {
+   if constexpr(Floating128<T>) {
       ASSERT_STRICT_DEBUG_MSG(
          !(low <= Zero<T> && high >= Zero<T> && is_zero(low.sld()) && is_zero(high.sld())),
          "Cannot generate a nonzero value: both bounds round to zero in long double.",
