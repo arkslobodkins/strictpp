@@ -24,6 +24,7 @@
 #include "strict_val.hpp"
 
 #include <memory>
+#include <type_traits>
 
 
 namespace spp {
@@ -113,16 +114,16 @@ constexpr Strict<T> fast_pows_int(Strict<T> base, ImplicitInt p) noexcept {
 
 
 /// @brief Computes base^p using the math library.
-/// @details Computes in `double` precision for `float` bases and in the precision of `base`
-/// for other types. The integer exponent is converted to that floating-point type and may round
-/// if not exactly representable. For example, if `T` is `double` using IEEE 754 binary64, every
-/// integer in [-2^53, 2^53] is exactly representable. Outside that range, exponent conversion can
-/// lose parity and change the sign for negative bases.
+/// @details Computes in `double` precision for floating-point bases of 32 bits or fewer
+/// and in the precision of `base` for other types. The integer exponent is converted to that
+/// floating-point type and may round if not exactly representable. For example, if `T` is `double`
+/// using IEEE 754 binary64, every integer in [-2^53, 2^53] is exactly representable. Outside that
+/// range, exponent conversion can lose parity and change the sign for negative bases.
 /// @note Use `fast_pows_int` when the full integer exponent must be preserved for large exponents.
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> pows_int(Strict<T> base, ImplicitInt p) noexcept {
-   if constexpr(SameAs<T, float>) {
-      return pows(base.sd(), p.get().sd()).sf();
+   if constexpr(SameAs<T, float> || Floating16<T>) {
+      return strict_cast<T>(pows(base.sd(), p.get().sd()));
    } else {
       return pows(base, strict_cast<T>(p.get()));
    }
@@ -241,19 +242,24 @@ template <Floating T>
 
       // Weight each residual by the remaining power of sq: the residual at index
       // residual_count - 1 - i has i multiplications by sq remaining.
-      Strict<T> correction_sum{};
+      // For lower precision types, accumulate in double precision to reduce the risk of overflow.
+      using R = std::conditional_t<Floating16<T> || SameAs<T, float32>, float64, T>;
+      Strict<R> correction_sum{};
       for(auto i = 0L; i < residual_count; ++i) {
-         correction_sum += powers[i] * residuals[residual_count - 1 - i];
+         correction_sum +=
+            strict_cast<R>(powers[i]) * strict_cast<R>(residuals[residual_count - 1 - i]);
       }
+      // Multiply by sq_res first to reduce the risk of overflow.
+      const Strict<R> correction =
+         strict_cast<R>(half_exponent) * strict_cast<R>(sq_res) * strict_cast<R>(previous_power)
+         + correction_sum;
 
-      if(const bool even = exponent % 2 == 0; even) {
-         return Pair{even_power,
-                     strict_cast<T>(half_exponent) * previous_power * sq_res + correction_sum};
+      if(exponent % 2 == 0) {
+         return Pair{even_power, strict_cast<T>(correction)};
       } else {
          const auto [odd_power, final_res] = two_prods(even_power, x);
          return Pair{odd_power,
-                     strict_cast<T>(half_exponent) * x * previous_power * sq_res
-                        + x * correction_sum + final_res};
+                     strict_cast<T>(strict_cast<R>(x) * correction + strict_cast<R>(final_res))};
       }
    }
 }

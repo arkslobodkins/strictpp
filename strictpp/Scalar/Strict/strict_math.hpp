@@ -4,7 +4,7 @@
 
 /// @file
 /// @brief Fundamental mathematical operations for `Strict` scalars.
-/// @details Standard library or quadmath library implementations are used where appropriate.
+/// @details Standard library implementations are used where appropriate.
 
 
 #pragma once
@@ -24,10 +24,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-#ifdef STRICT_QUAD_PRECISION
-#include <quadmath.h>
-#endif
 
 
 namespace spp {
@@ -66,29 +62,13 @@ constexpr StrictBool is_zero(Strict<T> x) noexcept {
 
 template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool is_pos_zero(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return x == Zero<T> && StrictBool{!std::signbit(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return x == Zero<T> && !strict_cast<bool>(__builtin_signbit(T{x}));
-   }
-#endif
+   return x == Zero<T> && StrictBool{!std::signbit(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool is_neg_zero(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return x == Zero<T> && StrictBool{std::signbit(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return x == Zero<T> && strict_cast<bool>(__builtin_signbit(T{x}));
-   }
-#endif
+   return x == Zero<T> && StrictBool{std::signbit(T{x})};
 }
 
 
@@ -248,200 +228,85 @@ constexpr Strict<T> gcds(Strict<T> x, Strict<T> y) noexcept(!SignedInteger<T>) {
 
 template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool isinfs(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return StrictBool{std::isinf(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      // Convert to bool first because int is returned.
-      return StrictBool{static_cast<bool>(isinfq(T{x}))};
-   }
-#endif
+   return StrictBool{std::isinf(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool isnans(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return StrictBool{std::isnan(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      // Convert to bool first because int is returned.
-      return StrictBool{static_cast<bool>(isnanq(T{x}))};
-   }
-#endif
+   return StrictBool{std::isnan(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool isfinites(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return StrictBool{std::isfinite(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      // Convert to bool first because int is returned.
-      return StrictBool{static_cast<bool>(finiteq(T{x}))};
-   }
-#endif
+   return StrictBool{std::isfinite(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> exps(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::exp(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{expq(T{x})};
-   }
-#endif
+   return Strict<T>{std::exp(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> logs(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::log(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{logq(T{x})};
-   }
-#endif
+   return Strict<T>{std::log(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> log2s(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::log2(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{log2q(T{x})};
-   }
-#endif
+   return Strict<T>{std::log2(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> log10s(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::log10(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{log10q(T{x})};
-   }
-#endif
+   return Strict<T>{std::log10(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> sqrts(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::sqrt(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{sqrtq(T{x})};
-   }
-#endif
+   return Strict<T>{std::sqrt(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> cbrts(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::cbrt(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{cbrtq(T{x})};
-   }
-#endif
+   return Strict<T>{std::cbrt(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> sins(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::sin(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{sinq(T{x})};
-   }
-#endif
+   return Strict<T>{std::sin(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> coss(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::cos(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{cosq(T{x})};
-   }
-#endif
+   return Strict<T>{std::cos(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> tans(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::tan(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{tanq(T{x})};
-   }
-#endif
+   return Strict<T>{std::tan(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2023 Strict<T> floors(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::floor(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{floorq(T{x})};
-   }
-#endif
+   return Strict<T>{std::floor(T{x})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2023 Strict<T> ceils(Strict<T> x) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::ceil(T{x})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{ceilq(T{x})};
-   }
-#endif
+   return Strict<T>{std::ceil(T{x})};
 }
 
 
@@ -474,29 +339,13 @@ constexpr Strict<T> pows(Strict<T> x, Strict<T> p) {
 
 template <Floating T>
 CONSTEXPR_MATH_2026 Strict<T> pows(Strict<T> x, Strict<T> p) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::pow(T{x}, T{p})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{powq(T{x}, T{p})};
-   }
-#endif
+   return Strict<T>{std::pow(T{x}, T{p})};
 }
 
 
 template <Floating T>
 CONSTEXPR_MATH_2023 Strict<T> fmas(Strict<T> x, Strict<T> y, Strict<T> z) noexcept {
-#ifdef STRICT_QUAD_PRECISION
-   if constexpr(NotQuadruple<T>) {
-#endif
-      return Strict<T>{std::fma(T{x}, T{y}, T{z})};
-#ifdef STRICT_QUAD_PRECISION
-   } else {
-      return Strict<T>{fmaq(T{x}, T{y}, T{z})};
-   }
-#endif
+   return Strict<T>{std::fma(T{x}, T{y}, T{z})};
 }
 
 

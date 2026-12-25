@@ -6,8 +6,7 @@
 /// @brief Predefined `Strict` values, mathematical constants, and numeric limits.
 /// @details Provides variable templates for commonly used integer values, Boolean constants,
 /// and values from `std::numbers` and `std::numeric_limits`. Numeric limits and mathematical
-/// constants are grouped in `spp::constants`. Quad-precision specializations use constants
-/// from quadmath.
+/// constants are grouped in `spp::constants`.
 
 
 #pragma once
@@ -20,10 +19,6 @@
 
 #include <limits>
 #include <numbers>
-
-#ifdef STRICT_QUAD_PRECISION
-#include <quadmath.h>
-#endif
 
 
 namespace spp {
@@ -70,11 +65,6 @@ namespace constants {
 /// @note For binary round-to-nearest arithmetic, unit roundoff is `epsilon<T> / 2`.
 template <Floating T>
 constexpr inline Strict<T> epsilon{std::numeric_limits<T>::epsilon()};
-#ifdef STRICT_QUAD_PRECISION
-/// @copydoc epsilon
-template <>
-constexpr inline Strict<float128> epsilon<float128>{FLT128_EPSILON};
-#endif
 
 /// @copydoc epsilon
 constexpr inline auto epsilon_sf = epsilon<float>;
@@ -93,29 +83,15 @@ constexpr inline auto epsilon_sq = epsilon<float128>;
 /// `-highest<T>` for floating-point types.
 template <Real T>
 constexpr inline Strict<T> lowest{std::numeric_limits<T>::lowest()};
-#ifdef STRICT_QUAD_PRECISION
-/// @copydoc lowest
-template <>
-constexpr inline Strict<float128> lowest<float128>{-FLT128_MAX};
-#endif
 
 
 /// @brief Highest finite representable value of `T`.
 template <Real T>
 constexpr inline Strict<T> highest{std::numeric_limits<T>::max()};
-#ifdef STRICT_QUAD_PRECISION
-/// @copydoc highest
-template <>
-constexpr inline Strict<float128> highest<float128>{FLT128_MAX};
-#endif
 
 
 template <Floating T>
 constexpr inline Strict<T> pi{std::numbers::pi_v<T>};
-#ifdef STRICT_QUAD_PRECISION
-template <>
-constexpr inline Strict<float128> pi<float128>{M_PIq};
-#endif
 
 constexpr inline auto pi_sf = pi<float>;
 constexpr inline auto pi_sd = pi<double>;
@@ -127,10 +103,6 @@ constexpr inline auto pi_sq = pi<float128>;
 
 template <Floating T>
 constexpr inline Strict<T> e{std::numbers::e_v<T>};
-#ifdef STRICT_QUAD_PRECISION
-template <>
-constexpr inline Strict<float128> e<float128>{M_Eq};
-#endif
 
 constexpr inline auto e_sf = e<float>;
 constexpr inline auto e_sd = e<double>;
@@ -142,10 +114,6 @@ constexpr inline auto e_sq = e<float128>;
 
 template <Floating T>
 constexpr inline Strict<T> ln2{std::numbers::ln2_v<T>};
-#ifdef STRICT_QUAD_PRECISION
-template <>
-constexpr inline Strict<float128> ln2<float128>{M_LN2q};
-#endif
 
 constexpr inline auto ln2_sf = ln2<float>;
 constexpr inline auto ln2_sd = ln2<double>;
@@ -157,10 +125,6 @@ constexpr inline auto ln2_sq = ln2<float128>;
 
 template <Floating T>
 constexpr inline Strict<T> sqrt2{std::numbers::sqrt2_v<T>};
-#ifdef STRICT_QUAD_PRECISION
-template <>
-constexpr inline Strict<float128> sqrt2<float128>{M_SQRT2q};
-#endif
 
 constexpr inline auto sqrt2_sf = sqrt2<float>;
 constexpr inline auto sqrt2_sd = sqrt2<double>;

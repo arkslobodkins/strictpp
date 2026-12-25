@@ -25,15 +25,22 @@
 #endif
 
 
-// Make sure __float128 is available if STRICT_QUAD_PRECISION is enabled.
-#if defined(STRICT_QUAD_PRECISION) && !defined(__SIZEOF_FLOAT128__)
-#error STRICT_QUAD_PRECISION requires compiler and target support for __float128.
+// Make sure either 16-bit or 128-bit features are available from C++23 floating-point types if
+// STRICT_STDFLOAT_2023 is enabled.
+#if defined(STRICT_STDFLOAT_2023)
+
+#if defined(__STDCPP_FLOAT16_T__) && defined(__STDCPP_BFLOAT16_T__)
+#define STRICT_FLOAT16
 #endif
 
+#if defined(__STDCPP_FLOAT128_T__)
+#define STRICT_QUAD_PRECISION
+#endif
 
-// Make sure std::float16_t and std::bfloat16_t are available if STRICT_FLOAT16 is enabled.
-#if defined(STRICT_FLOAT16) && (!defined(__STDCPP_FLOAT16_T__) || !defined(__STDCPP_BFLOAT16_T__))
-#error STRICT_FLOAT16 requires compiler and target support for std::float16_t and std::bfloat16_t.
+#if !defined(STRICT_FLOAT16) && !defined(STRICT_QUAD_PRECISION)
+#error STRICT_STDFLOAT_2023 requires support for either std::float16_t and std::bfloat16_t or std::float128_t.
+#endif
+
 #endif
 
 

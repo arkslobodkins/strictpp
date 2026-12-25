@@ -17,8 +17,7 @@
 #include <ostream>
 
 #ifdef STRICT_QUAD_PRECISION
-#include <cstddef>
-#include <quadmath.h>
+#include <format>
 #include <string>
 #endif
 
@@ -29,11 +28,6 @@ namespace spp::detail {
 // Scientific notation prints one digit before the decimal point.
 template <Floating T>
 constexpr inline int default_precision = std::numeric_limits<T>::max_digits10 - 1;
-
-#ifdef STRICT_QUAD_PRECISION
-template <>
-constexpr inline int default_precision<float128> = 35;
-#endif
 
 #ifdef STRICT_FLOAT16
 // Four significant digits round the maximum finite bfloat16 value above its range,
@@ -68,22 +62,12 @@ std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision,
 #ifdef STRICT_QUAD_PRECISION
 template <Quadruple T>
 std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision, bool uppercase) {
-   const std::string frmt = "%+#." + std::to_string(precision)
-                          + (scientific ? (uppercase ? "QE" : "Qe") : (uppercase ? "QF" : "Qf"));
-   const int size = quadmath_snprintf(nullptr, 0, frmt.c_str(), x);
-   if(size <= 0) {
-      os.setstate(std::ios::badbit);
-      return os;
+   if(scientific) {
+      return os << (uppercase ? std::format("{:+#.{}E}", x, precision)
+                              : std::format("{:+#.{}e}", x, precision));
    }
-
-   std::string buffer(static_cast<std::size_t>(size) + 1, '\0');
-   const int written = quadmath_snprintf(buffer.data(), buffer.size(), frmt.c_str(), x);
-   if(written != size) {
-      os.setstate(std::ios::badbit);
-      return os;
-   }
-   buffer.resize(static_cast<std::size_t>(size));
-   return os << buffer;
+   return os << (uppercase ? std::format("{:+#.{}F}", x, precision)
+                           : std::format("{:+#.{}f}", x, precision));
 }
 #endif
 

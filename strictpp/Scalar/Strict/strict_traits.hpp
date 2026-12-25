@@ -69,12 +69,12 @@ using StrictUInt = Strict<unsigned int>;
 using StrictULong = Strict<unsigned long int>;
 using Strict32 = Strict<float32>;
 using Strict64 = Strict<float64>;
-#ifdef STRICT_QUAD_PRECISION
-using Strict128 = Strict<float128>;
-#endif
 #ifdef STRICT_FLOAT16
 using Strict16 = Strict<float16>;
 using StrictB16 = Strict<bfloat16>;
+#endif
+#ifdef STRICT_QUAD_PRECISION
+using Strict128 = Strict<float128>;
 #endif
 
 

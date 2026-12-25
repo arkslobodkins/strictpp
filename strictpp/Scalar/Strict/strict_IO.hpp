@@ -31,8 +31,10 @@
 #include <string>
 
 #ifdef STRICT_QUAD_PRECISION
-#include <cerrno>
-#include <quadmath.h>
+#include <charconv>
+#include <cmath>
+#include <string_view>
+#include <system_error>
 #endif
 
 
@@ -145,16 +147,16 @@ private:
    static constexpr std::array<int, 6> default_precisions{default_precision<float>,
                                                           default_precision<double>,
                                                           default_precision<long double>,
-#ifdef STRICT_QUAD_PRECISION
-                                                          default_precision<float128>,
-#else
-                                                          0,
-#endif
 #ifdef STRICT_FLOAT16
                                                           default_precision<float16>,
-                                                          default_precision<bfloat16>
+                                                          default_precision<bfloat16>,
 #else
                                                           0,
+                                                          0,
+#endif
+#ifdef STRICT_QUAD_PRECISION
+                                                          default_precision<float128>
+#else
                                                           0
 #endif
    };
@@ -167,16 +169,15 @@ private:
          return 1;
       } else if constexpr(SameAs<T, long double>) {
          return 2;
-      } else if constexpr(Quadruple<T>) {
-         return 3;
-      }
 #ifdef STRICT_FLOAT16
-      else if constexpr(SameAs<T, float16>) {
-         return 4;
+      } else if constexpr(SameAs<T, float16>) {
+         return 3;
       } else if constexpr(SameAs<T, bfloat16>) {
+         return 4;
+#endif
+      } else if constexpr(Quadruple<T>) {
          return 5;
       }
-#endif
    }
 
    [[nodiscard]] static constexpr int checked_precision(ImplicitNonNegativeInt digits) {
@@ -365,42 +366,48 @@ std::ostream& operator<<(std::ostream& os, Strict<T> x) {
 /// overload in `spp`. Bring it into scope with `using spp::operator>>;` for raw `float128` input.
 template <Quadruple T>
 std::istream& operator>>(std::istream& is, T& x) {
-   std::string str;
-   is >> str;
-   ASSERT_STRICT_ALWAYS(is);
+   const auto str = detail::read_as_string(is);
+   std::string_view token{str};
 
-   const char* const s = str.c_str();
-   char* p_end = nullptr;
-   const int saved_errno = errno;
-   errno = 0;
-   const T value = strtoflt128(s, &p_end);
-   const bool range_error = errno == ERANGE;
-   errno = saved_errno;
+   // Handle the sign separately because from_chars does not accept a leading plus sign.
+   const bool negative = token.starts_with('-');
+   if(negative || token.starts_with('+')) {
+      token.remove_prefix(1);
+   }
 
-   // ERANGE also reports nonzero subnormal results, which are accepted.
-   const bool valid_range =
-      !range_error || (value >= -FLT128_MIN && value <= FLT128_MIN && value != 0);
-   if(p_end == s || p_end != s + str.size() || !valid_range) {
+   // Hexadecimal conversion expects no prefix.
+   const bool hex = token.starts_with("0x") || token.starts_with("0X");
+   if(hex) {
+      token.remove_prefix(2);
+   }
+
+   const auto fmt = hex ? std::chars_format::hex : std::chars_format::general;
+   const auto end = token.data() + token.size();
+   T value{};
+   const auto [ptr, ec] = std::from_chars(token.data(), end, value, fmt);
+
+   // Reject an extra minus sign and hexadecimal prefixes on infinities and NaNs.
+   if(ec != std::errc{} || ptr != end || token.starts_with('-') || (hex && !std::isfinite(value))) {
       is.setstate(std::ios::failbit);
    }
    ASSERT_STRICT_ALWAYS_MSG(is, "", STRICT_VALUE_DIAG_STR(str));
-   x = value;
-
+   x = negative ? -value : value;
    return is;
 }
 
 
 /// @brief Input stream operator for `Strict128` scalars.
 /// @details Reads a complete floating-point token that must be terminated by whitespace or EOF.
-/// Numeric conversion uses the current C numeric locale. Supports decimal, scientific, and
-/// hexadecimal notation. Rejects overflow and underflow to zero. Accepts case-insensitive `inf`,
-/// `infinity`, and `nan`, each optionally preceded by `+` or `-`, and NaN payload forms (such as
-/// nan(123)) recognized by `strtoflt128`. Assigns the parsed value to `x` only on success.
-/// Otherwise, leaves `x` unchanged and triggers error handling.
+/// Numeric conversion is locale-independent. Supports decimal, scientific, and hexadecimal
+/// notation. Rejects overflow and underflow to zero. Accepts nonzero subnormal results,
+/// case-insensitive `inf`, `infinity`, and `nan`, and NaN payload forms such as `nan(123)`
+/// recognized by `std::from_chars`. An optional `+` or `-` may precede any value.
+/// Assigns the parsed value to `x` only on success. Otherwise, leaves `x` unchanged and
+/// triggers error handling.
 template <Quadruple Q>
 std::istream& operator>>(std::istream& is, Strict<Q>& x) {
    Q v;
-   is >> v;
+   spp::operator>>(is, v);
    ASSERT_STRICT_ALWAYS(is);
    x = Strict{v};
    return is;
@@ -425,7 +432,7 @@ std::ostream& operator<<(std::ostream& os, T x) {
 /// @brief Output stream operator for `Strict128` scalars.
 /// @details Uses the `scientific` setting of `format` to select scientific or fixed notation.
 /// Uses the precision configured for `float128` in `format`, expressed as digits after the
-/// decimal point. Numeric formatting uses the current C numeric locale.
+/// decimal point. Numeric formatting is locale-independent.
 /// Uses the `uppercase` setting of `format` for exponents and special values.
 template <Quadruple Q>
 std::ostream& operator<<(std::ostream& os, Strict<Q> x) {
