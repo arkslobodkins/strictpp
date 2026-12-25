@@ -16,7 +16,7 @@
 #include <limits>
 #include <ostream>
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 #include <format>
 #include <string>
 #endif
@@ -59,7 +59,7 @@ std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision,
 }
 
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 template <Quadruple T>
 std::ostream& write_value(std::ostream& os, T x, bool scientific, int precision, bool uppercase) {
    if(scientific) {

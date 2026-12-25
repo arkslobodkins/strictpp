@@ -49,7 +49,7 @@ auto construct_distribution(Strict<T> low, Strict<T> high) {
 }
 
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 inline auto construct_quad_distribution(Strict128 low, Strict128 high) {
    // Standard library real distribution requires that low ≤ high and high - low ≤
    // std::numeric_limits<long double>::max(). low <= high is checked in quadruple precision because
@@ -111,7 +111,7 @@ private:
 };
 
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 /// @copydoc spp::detail::RandomGenerator
 template <Quadruple T>
 class RandomGenerator<T> {

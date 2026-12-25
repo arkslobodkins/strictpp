@@ -45,16 +45,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y "${packages[@]}"
 
-      - name: Make quadmath available to Clang
-        if: matrix.compiler == 'clang' && matrix.arch == 'x86-64'
-        run: |
-          quadmath_dir="$RUNNER_TEMP/quadmath"
-          mkdir -p "$quadmath_dir"
-          ln -s "$(gcc-13 -print-file-name=include/quadmath.h)" "$quadmath_dir/quadmath.h"
-          ln -s "$(gcc-13 -print-file-name=libquadmath.so)" "$quadmath_dir/libquadmath.so"
-          printf 'CPLUS_INCLUDE_PATH=%s\n' "$quadmath_dir${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}" >> "$GITHUB_ENV"
-          printf 'LIBRARY_PATH=%s\n' "$quadmath_dir${LIBRARY_PATH:+:$LIBRARY_PATH}" >> "$GITHUB_ENV"
-
       - name: Set up vcpkg
         run: |
           git clone https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
@@ -63,10 +53,12 @@ jobs:
       - name: Configure
         env:
           BUILD_TYPE: ${{ matrix.build_type }}
+          STDFLOAT_2023: ${{ matrix.compiler == 'gcc' && 'ON' || 'OFF' }}
         run: |
           cmake -S . -B build \
             -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/vcpkg/scripts/buildsystems/vcpkg.cmake" \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
+            -DSTRICT_STDFLOAT_2023="$STDFLOAT_2023" \
             -DSTRICT_BUILD_TESTS=ON
 
       - name: Build

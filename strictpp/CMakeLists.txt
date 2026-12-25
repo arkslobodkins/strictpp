@@ -68,33 +68,18 @@ if (STRICT_STACKTRACE)
 endif ()
 
 # 4.
-option(STRICT_QUAD_PRECISION "Enable quadruple precision extension provided by the
-      compiler." OFF)
-if (STRICT_QUAD_PRECISION)
-    strictpp_check_quad_precision(STRICTPP_QUAD_PRECISION_SUPPORTED)
-    if (NOT STRICTPP_QUAD_PRECISION_SUPPORTED)
-        message(FATAL_ERROR "STRICT_QUAD_PRECISION requires 128-bit __float128 support "
-                "and a working quadmath library.")
-    endif ()
-
-    target_compile_definitions(strictpp INTERFACE STRICT_QUAD_PRECISION)
-    target_link_libraries(strictpp INTERFACE quadmath)
-endif ()
-
-# 5.
-option(STRICT_FLOAT16 "Enable C++23 16-bit floating-point types." OFF)
-if (STRICT_FLOAT16)
-    strictpp_check_float16(STRICTPP_FLOAT16_SUPPORTED)
-    if (NOT STRICTPP_FLOAT16_SUPPORTED)
-        message(FATAL_ERROR "STRICT_FLOAT16 requires working C++23 support for "
-                "std::float16_t and std::bfloat16_t.")
+option(STRICT_STDFLOAT_2023 "Enable C++23 floating-point types." OFF)
+if (STRICT_STDFLOAT_2023)
+    strictpp_check_stdfloat_2023(STRICTPP_STDFLOAT_2023_SUPPORTED)
+    if (NOT STRICTPP_STDFLOAT_2023_SUPPORTED)
+        message(FATAL_ERROR "STRICT_STDFLOAT_2023 requires working C++23 support for stdfloat library.")
     endif ()
 
     target_compile_features(strictpp INTERFACE cxx_std_23)
-    target_compile_definitions(strictpp INTERFACE STRICT_FLOAT16)
+    target_compile_definitions(strictpp INTERFACE STRICT_STDFLOAT_2023)
 endif ()
 
-# 6.
+# 5.
 if (STRICT_LINEAR_ALGEBRA)
     if (NOT TARGET Eigen3::Eigen)
         find_package(Eigen3 CONFIG REQUIRED)

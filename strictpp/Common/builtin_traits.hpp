@@ -33,7 +33,7 @@ using float16 = std::float16_t;
 using bfloat16 = std::bfloat16_t;
 #endif
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 using float128 = std::float128_t;
 #endif
 
@@ -84,7 +84,7 @@ template <typename T> concept Floating16 = false;
 /// @details Remains defined as `false` when `float128` is unavailable,
 /// so generic code can use `Quadruple<T>` without preprocessor guards.
 /// Const-qualified, volatile-qualified, and reference types are rejected.
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 template <typename T> concept Quadruple = SameAs<T, float128>;
 #else
 template <typename T> concept Quadruple = false;

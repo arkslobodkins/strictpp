@@ -45,7 +45,7 @@ inline void print_config_info() {
 #else
    std::cout << "16-bit floating point: UNAVAILABLE" << '\n';
 #endif
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
    std::cout << "quadruple precision: AVAILABLE" << '\n';
 #else
    std::cout << "quadruple precision: UNAVAILABLE" << '\n';

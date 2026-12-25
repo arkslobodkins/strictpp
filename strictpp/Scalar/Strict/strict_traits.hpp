@@ -73,7 +73,7 @@ using Strict64 = Strict<float64>;
 using Strict16 = Strict<float16>;
 using StrictB16 = Strict<bfloat16>;
 #endif
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 using Strict128 = Strict<float128>;
 #endif
 

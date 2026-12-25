@@ -29,6 +29,16 @@ constexpr inline unsigned long long literal_max =
    static_cast<unsigned long long>(constants::highest<T>.val());
 
 
+template <Floating T>
+consteval Strict<T> to_lower_precision_literal(long double x) {
+   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<T>.val() <= x && x <= constants::highest<T>.val(),
+                            "Literal is out of range.");
+   const auto converted = static_cast<T>(x);
+   ASSERT_STRICT_ALWAYS_MSG(!(converted == T{0} && x != 0.0L), "Literal underflowed to zero.");
+   return Strict{converted};
+}
+
+
 } // namespace spp::detail
 
 
@@ -71,32 +81,19 @@ consteval Strict<unsigned long int> operator""_sul(unsigned long long x) {
 
 
 /// @brief Converts a floating-point literal to `Strict<float>`.
-/// @pre `x` is within the finite `float` range and conversion does not underflow to zero.
-/// @note The compiler first rounds the literal to `long double`;
-/// underflow to zero during that initial conversion cannot be detected here.
+/// @pre `x` is within the finite range of the target type and conversion does not underflow to
+/// zero.
+/// @note The compiler first rounds the literal to `long double`. Underflow to zero during
+/// that initial conversion cannot be detected here.
 consteval Strict<float> operator""_sf(long double x) {
-   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<float>.val() <= x
-                               && x <= constants::highest<float>.val(),
-                            "float literal is out of range.");
-   const auto converted = static_cast<float>(x);
-   ASSERT_STRICT_ALWAYS_MSG(!(converted == 0.0F && x != 0.0L),
-                            "float literal underflowed to zero.");
-   return Strict{converted};
+   return detail::to_lower_precision_literal<float>(x);
 }
 
 
 /// @brief Converts a floating-point literal to `Strict<double>`.
-/// @pre `x` is within the finite `double` range and conversion does not underflow to zero.
-/// @note The compiler first rounds the literal to `long double`;
-/// underflow to zero during that initial conversion cannot be detected here.
+/// @copydetails operator""_sf(long double)
 consteval Strict<double> operator""_sd(long double x) {
-   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<double>.val() <= x
-                               && x <= constants::highest<double>.val(),
-                            "double literal is out of range.");
-   const auto converted = static_cast<double>(x);
-   ASSERT_STRICT_ALWAYS_MSG(!(converted == 0.0 && x != 0.0L),
-                            "double literal underflowed to zero.");
-   return Strict{converted};
+   return detail::to_lower_precision_literal<double>(x);
 }
 
 
@@ -112,32 +109,16 @@ consteval Strict<long double> operator""_sl(long double x) {
 
 #ifdef STRICT_FLOAT16
 /// @brief Converts a floating-point literal to `Strict<float16>`.
-/// @pre `x` is within the finite `float16` range and conversion does not underflow to zero.
-/// @note The compiler first rounds the literal to `long double`;
-/// underflow to zero during that initial conversion cannot be detected here.
+/// @copydetails operator""_sf(long double)
 consteval Strict<float16> operator""_sf16(long double x) {
-   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<float16>.val() <= x
-                               && x <= constants::highest<float16>.val(),
-                            "float16 literal is out of range.");
-   const auto converted = static_cast<float16>(x);
-   ASSERT_STRICT_ALWAYS_MSG(!(converted == 0.0F16 && x != 0.0L),
-                            "float16 literal underflowed to zero.");
-   return Strict{converted};
+   return detail::to_lower_precision_literal<float16>(x);
 }
 
 
 /// @brief Converts a floating-point literal to `Strict<bfloat16>`.
-/// @pre `x` is within the finite `bfloat16` range and conversion does not underflow to zero.
-/// @note The compiler first rounds the literal to `long double`;
-/// underflow to zero during that initial conversion cannot be detected here.
+/// @copydetails operator""_sf(long double)
 consteval Strict<bfloat16> operator""_sbf16(long double x) {
-   ASSERT_STRICT_ALWAYS_MSG(constants::lowest<bfloat16>.val() <= x
-                               && x <= constants::highest<bfloat16>.val(),
-                            "bfloat16 literal is out of range.");
-   const auto converted = static_cast<bfloat16>(x);
-   ASSERT_STRICT_ALWAYS_MSG(!(converted == 0.0BF16 && x != 0.0L),
-                            "bfloat16 literal underflowed to zero.");
-   return Strict{converted};
+   return detail::to_lower_precision_literal<bfloat16>(x);
 }
 #endif
 

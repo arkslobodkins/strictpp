@@ -236,7 +236,7 @@ public:
    constexpr Strict<float16> sf16() const noexcept;
    constexpr Strict<bfloat16> sbf16() const noexcept;
 #endif
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
    constexpr Strict<float128> sq() const noexcept;
 #endif
 
@@ -310,7 +310,7 @@ public:
    constexpr Strict<float16> sf16() const noexcept;
    constexpr Strict<bfloat16> sbf16() const noexcept;
 #endif
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
    constexpr Strict<float128> sq() const noexcept;
 #endif
 
@@ -492,7 +492,7 @@ constexpr Strict<bfloat16> Strict<T>::sbf16() const noexcept {
 #endif
 
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 template <Builtin T>
 constexpr Strict<float128> Strict<T>::sq() const noexcept {
    return strict_cast<float128>(val_);
@@ -554,7 +554,7 @@ constexpr Strict<bfloat16> Strict<bool>::sbf16() const noexcept {
 #endif
 
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 constexpr Strict<float128> Strict<bool>::sq() const noexcept {
    return strict_cast<float128>(val_);
 }

@@ -45,27 +45,19 @@ function(strictpp_check_stacktrace RESULT LIBRARY)
 endfunction()
 
 
-function(strictpp_check_quad_precision RESULT)
-    set(QUADMATH_SOURCE
+function(strictpp_check_stdfloat_2023 RESULT)
+    set(FLOAT_2023_SOURCE
             [=[
       #include <strictpp/Scalar/scalar.hpp>
       int main() {
-         using namespace spp;
-         print(sqrts(4._sq));
+      using namespace spp;
+      #ifdef STRICT_FLOAT16
+        print(sqrts(1._sf16), sqrts(1._sbf16));
+      #endif
+      #ifdef STRICT_FLOAT128
+        print(sqrts(Strict{1.f128}));
+      #endif
       }
    ]=])
-    strictpp_check_feature("${QUADMATH_SOURCE}" 20 STRICT_QUAD_PRECISION quadmath ${RESULT})
-endfunction()
-
-
-function(strictpp_check_float16 RESULT)
-    set(FLOAT16_SOURCE
-            [=[
-      #include <strictpp/Scalar/scalar.hpp>
-      int main() {
-         using namespace spp;
-         print(sqrts(4._sf16), sqrts(4._sbf16));
-      }
-   ]=])
-    strictpp_check_feature("${FLOAT16_SOURCE}" 23 STRICT_FLOAT16 "" ${RESULT})
+    strictpp_check_feature("${FLOAT_2023_SOURCE}" 23 STRICT_STDFLOAT_2023 "" ${RESULT})
 endfunction()

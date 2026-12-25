@@ -30,7 +30,7 @@
 #include <sstream>
 #include <string>
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 #include <charconv>
 #include <cmath>
 #include <string_view>
@@ -154,7 +154,7 @@ private:
                                                           0,
                                                           0,
 #endif
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
                                                           default_precision<float128>
 #else
                                                           0
@@ -359,7 +359,7 @@ std::ostream& operator<<(std::ostream& os, Strict<T> x) {
 }
 
 
-#ifdef STRICT_QUAD_PRECISION
+#ifdef STRICT_FLOAT128
 /// @brief Input stream operator for raw `float128` values.
 /// @copydetails operator>>(std::istream&, Strict<Q>&)
 /// @note Since `float128` is a built-in type, argument-dependent lookup does not find this

@@ -14,7 +14,7 @@
                 "STRICT_DEBUG": "OFF",
                 "STRICT_ERROR_EXCEPTIONS": false,
                 "STRICT_STACKTRACE": false,
-                "STRICT_QUAD_PRECISION": false,
+                "STRICT_STDFLOAT_2023": false,
                 "STRICT_LINEAR_ALGEBRA": false
             }
         }

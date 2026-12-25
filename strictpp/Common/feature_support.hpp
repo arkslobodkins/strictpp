@@ -34,10 +34,10 @@
 #endif
 
 #if defined(__STDCPP_FLOAT128_T__)
-#define STRICT_QUAD_PRECISION
+#define STRICT_FLOAT128
 #endif
 
-#if !defined(STRICT_FLOAT16) && !defined(STRICT_QUAD_PRECISION)
+#if !defined(STRICT_FLOAT16) && !defined(STRICT_FLOAT128)
 #error STRICT_STDFLOAT_2023 requires support for either std::float16_t and std::bfloat16_t or std::float128_t.
 #endif
 
