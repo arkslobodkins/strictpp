@@ -37,7 +37,7 @@ inline void print_config_info() {
    std::cout << "C++23 stacktrace: ON" << '\n';
 #endif
 
-#ifdef STRICT_STDFLOAT_2023
+#ifdef STRICT_STDFLOAT
    std::cout << "C++23 stdfloat: ON" << '\n';
 
 #ifdef STRICT_FLOAT16

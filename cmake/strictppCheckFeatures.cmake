@@ -45,8 +45,8 @@ function(strictpp_check_stacktrace RESULT LIBRARY)
 endfunction()
 
 
-function(strictpp_check_stdfloat_2023 RESULT)
-    set(FLOAT_2023_SOURCE
+function(strictpp_check_stdfloat RESULT)
+    set(STDFLOAT_SOURCE
             [=[
       #include <strictpp/Scalar/scalar.hpp>
       int main() {
@@ -59,5 +59,5 @@ function(strictpp_check_stdfloat_2023 RESULT)
       #endif
       }
    ]=])
-    strictpp_check_feature("${FLOAT_2023_SOURCE}" 23 STRICT_STDFLOAT_2023 "" ${RESULT})
+    strictpp_check_feature("${STDFLOAT_SOURCE}" 23 STRICT_STDFLOAT "" ${RESULT})
 endfunction()

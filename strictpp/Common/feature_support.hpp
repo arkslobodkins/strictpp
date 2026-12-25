@@ -26,8 +26,8 @@
 
 
 // Make sure either 16-bit or 128-bit features are available from C++23 floating-point types if
-// STRICT_STDFLOAT_2023 is enabled.
-#if defined(STRICT_STDFLOAT_2023)
+// STRICT_STDFLOAT is enabled.
+#if defined(STRICT_STDFLOAT)
 
 #if defined(__STDCPP_FLOAT16_T__) && defined(__STDCPP_BFLOAT16_T__)
 #define STRICT_FLOAT16
@@ -38,7 +38,7 @@
 #endif
 
 #if !defined(STRICT_FLOAT16) && !defined(STRICT_FLOAT128)
-#error STRICT_STDFLOAT_2023 requires support for either std::float16_t and std::bfloat16_t or std::float128_t.
+#error STRICT_STDFLOAT requires support for either std::float16_t and std::bfloat16_t or std::float128_t.
 #endif
 
 #endif

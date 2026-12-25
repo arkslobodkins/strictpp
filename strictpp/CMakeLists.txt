@@ -68,15 +68,16 @@ if (STRICT_STACKTRACE)
 endif ()
 
 # 4.
-option(STRICT_STDFLOAT_2023 "Enable C++23 floating-point types." OFF)
-if (STRICT_STDFLOAT_2023)
-    strictpp_check_stdfloat_2023(STRICTPP_STDFLOAT_2023_SUPPORTED)
-    if (NOT STRICTPP_STDFLOAT_2023_SUPPORTED)
-        message(FATAL_ERROR "STRICT_STDFLOAT_2023 requires working C++23 support for stdfloat library.")
+option(STRICT_STDFLOAT "Enable C++23 floating-point types." OFF)
+if (STRICT_STDFLOAT)
+    strictpp_check_stdfloat(STRICTPP_STDFLOAT_SUPPORTED)
+    if (NOT STRICTPP_STDFLOAT_SUPPORTED)
+        message(FATAL_ERROR "STRICT_STDFLOAT requires C++23 <stdfloat> support for "
+                "both std::float16_t and std::bfloat16_t, or for std::float128_t.")
     endif ()
 
     target_compile_features(strictpp INTERFACE cxx_std_23)
-    target_compile_definitions(strictpp INTERFACE STRICT_STDFLOAT_2023)
+    target_compile_definitions(strictpp INTERFACE STRICT_STDFLOAT)
 endif ()
 
 # 5.

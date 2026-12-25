@@ -15,7 +15,7 @@
 #include <climits>
 #include <limits>
 
-#ifdef STRICT_STDFLOAT_2023
+#ifdef STRICT_STDFLOAT
 #include <stdfloat>
 #endif
 

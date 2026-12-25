@@ -53,12 +53,12 @@ jobs:
       - name: Configure
         env:
           BUILD_TYPE: ${{ matrix.build_type }}
-          STDFLOAT_2023: ${{ matrix.compiler == 'gcc' && 'ON' || 'OFF' }}
+          STDFLOAT: ${{ matrix.compiler == 'gcc' && 'ON' || 'OFF' }}
         run: |
           cmake -S . -B build \
             -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/vcpkg/scripts/buildsystems/vcpkg.cmake" \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
-            -DSTRICT_STDFLOAT_2023="$STDFLOAT_2023" \
+            -DSTRICT_STDFLOAT="$STDFLOAT" \
             -DSTRICT_BUILD_TESTS=ON
 
       - name: Build
