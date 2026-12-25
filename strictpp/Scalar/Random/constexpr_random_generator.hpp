@@ -82,22 +82,27 @@ private:
    }
 
    constexpr Strict<T> compute_floating_number() {
-      const Strict<T> t = strict_cast<T>(generate()) / strict_cast<T>(modulus);
-      if constexpr(StandardFloating<T>) {
-         // Use std::lerp to avoid overflow for wide intervals.
-         return Strict<T>{std::lerp(low_.val(), high_.val(), t.val())};
+      if constexpr(Floating16<T>) {
+         const Strict32 t = generate().sf() / modulus.sf();
+         return strict_cast<T>(std::lerp(low_.sf().val(), high_.sf().val(), t.val()));
       } else {
-         // std::lerp has no overload for quad precision.
-         // For low_ and high_ in [-1, 1], use high_ - low_ subtraction instead of halving to
-         // avoid underflow to zero for subnormal numbers.
-         if(low_ >= -One<T> && high_ <= One<T>) {
-            return clamps(low_ + t * (high_ - low_), low_, high_);
+         const Strict<T> t = strict_cast<T>(generate()) / strict_cast<T>(modulus);
+         if constexpr(StandardFloating<T>) {
+            // Use std::lerp to avoid overflow for wide intervals.
+            return Strict<T>{std::lerp(low_.val(), high_.val(), t.val())};
+         } else {
+            // std::lerp has no overload for quad precision.
+            // For low_ and high_ in [-1, 1], use high_ - low_ subtraction instead of halving to
+            // avoid underflow to zero for subnormal numbers.
+            if(low_ >= -One<T> && high_ <= One<T>) {
+               return clamps(low_ + t * (high_ - low_), low_, high_);
+            }
+            // Otherwise, halve the endpoints to avoid overflow in high_ - low_.
+            const Strict<T> half = One<T> / strict_cast<T>(2);
+            const Strict<T> half_width = (high_ * half) - (low_ * half);
+            const Strict<T> value = low_ + t * half_width + t * half_width;
+            return clamps(value, low_, high_);
          }
-         // Otherwise, halve the endpoints to avoid overflow in high_ - low_.
-         const Strict<T> half = One<T> / strict_cast<T>(2);
-         const Strict<T> half_width = (high_ * half) - (low_ * half);
-         const Strict<T> value = low_ + t * half_width + t * half_width;
-         return clamps(value, low_, high_);
       }
    }
 
