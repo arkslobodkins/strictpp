@@ -68,7 +68,7 @@ if (STRICT_STACKTRACE)
 endif ()
 
 # 4.
-option(STRICT_STDFLOAT "Enable C++23 floating-point types." OFF)
+option(STRICT_STDFLOAT "Enable C++23 <stdfloat> support." OFF)
 if (STRICT_STDFLOAT)
     strictpp_check_stdfloat(STRICTPP_STDFLOAT_SUPPORTED)
     if (NOT STRICTPP_STDFLOAT_SUPPORTED)
