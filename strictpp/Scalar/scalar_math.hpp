@@ -46,7 +46,7 @@ constexpr StrictBool all_zero(const S& x, const Rest&... xs) noexcept {
 /// @return Whether every argument is finite.
 template <ScalarFloating S, SameAs<S>... Rest>
 CONSTEXPR_MATH_2023 StrictBool all_finite(const S& x, const Rest&... xs) noexcept {
-   return (isfinites(x) && ... && isfinites(xs));
+   return (isfinite(x) && ... && isfinite(xs));
 }
 
 
@@ -54,7 +54,7 @@ CONSTEXPR_MATH_2023 StrictBool all_finite(const S& x, const Rest&... xs) noexcep
 /// @return Whether any argument contains NaN.
 template <ScalarFloating S, SameAs<S>... Rest>
 CONSTEXPR_MATH_2023 StrictBool any_nan(const S& x, const Rest&... xs) noexcept {
-   return (isnans(x) || ... || isnans(xs));
+   return (isnan(x) || ... || isnan(xs));
 }
 
 
@@ -62,7 +62,7 @@ CONSTEXPR_MATH_2023 StrictBool any_nan(const S& x, const Rest&... xs) noexcept {
 /// @return Whether any argument contains infinity.
 template <ScalarFloating S, SameAs<S>... Rest>
 CONSTEXPR_MATH_2023 StrictBool any_inf(const S& x, const Rest&... xs) noexcept {
-   return (isinfs(x) || ... || isinfs(xs));
+   return (isinf(x) || ... || isinf(xs));
 }
 
 
