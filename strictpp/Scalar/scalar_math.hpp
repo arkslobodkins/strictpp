@@ -23,13 +23,13 @@ namespace spp {
 
 
 template <ScalarArithmetic S>
-constexpr S squares(const S& x) noexcept(noexcept(x * x)) {
+constexpr S square(const S& x) noexcept(noexcept(x * x)) {
    return x * x;
 }
 
 
 template <ScalarArithmetic S>
-constexpr S cubes(const S& x) noexcept(noexcept(x * x * x)) {
+constexpr S cube(const S& x) noexcept(noexcept(x * x * x)) {
    return x * x * x;
 }
 

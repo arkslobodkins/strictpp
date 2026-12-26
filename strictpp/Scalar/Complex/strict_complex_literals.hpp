@@ -36,9 +36,9 @@ consteval StrictComplex<double> operator""_sdi(long double x) {
 
 
 /// @brief Constructs a pure imaginary `StrictComplex<long double>` value.
-/// @copydetails operator""_sl(long double)
-consteval StrictComplex<long double> operator""_sli(long double x) {
-   return StrictComplex<long double>{{}, operator""_sl(x)};
+/// @copydetails operator""_sld(long double)
+consteval StrictComplex<long double> operator""_sldi(long double x) {
+   return StrictComplex<long double>{{}, operator""_sld(x)};
 }
 
 

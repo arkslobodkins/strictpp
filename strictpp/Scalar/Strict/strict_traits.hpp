@@ -69,6 +69,7 @@ using StrictUInt = Strict<unsigned int>;
 using StrictULong = Strict<unsigned long int>;
 using Strict32 = Strict<float32>;
 using Strict64 = Strict<float64>;
+using StrictLDouble = Strict<long double>;
 #ifdef STRICT_FLOAT16
 using Strict16 = Strict<float16>;
 using StrictB16 = Strict<bfloat16>;

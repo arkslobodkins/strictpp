@@ -68,7 +68,7 @@ private:
    // Full-period LCG modulo 2^64: multiplier is 1 modulo 4 and increment is odd.
    static constexpr auto multiplier = 6'364'136'223'846'793'005_sul;
    static constexpr auto increment = 1'442'695'040'888'963'407_sul;
-   static constexpr Strict<long double> modulus{0x1p64L};
+   static constexpr StrictLDouble modulus{0x1p64L};
    StrictULong previous_;
    const Strict<T> low_;
    const Strict<T> high_;
