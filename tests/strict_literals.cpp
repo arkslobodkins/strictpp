@@ -24,7 +24,7 @@ TEST(StrictLiterals, Verify) {
    static_assert(VALUE_OF(1_sul) == 1UL);
    static_assert(VALUE_OF(1._sf) == 1.F);
    static_assert(VALUE_OF(1._sd) == 1.);
-   static_assert(VALUE_OF(1._sl) == 1.L);
+   static_assert(VALUE_OF(1._sld) == 1.L);
 #ifdef STRICT_FLOAT128
    EXPECT_EQ(VALUE_OF(1._sq), 1.F128);
 #endif
