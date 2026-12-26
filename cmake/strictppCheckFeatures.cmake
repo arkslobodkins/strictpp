@@ -52,10 +52,10 @@ function(strictpp_check_stdfloat RESULT)
       int main() {
       using namespace spp;
       #ifdef STRICT_FLOAT16
-        print(sqrt(1._sf16), sqrt(1._sbf16));
+        print(sqrts(1._sf16), sqrts(1._sbf16));
       #endif
       #ifdef STRICT_FLOAT128
-        print(sqrt(1._sq));
+        print(sqrts(1._sq));
       #endif
       }
    ]=])

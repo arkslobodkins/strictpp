@@ -46,7 +46,7 @@ public:
         high_{high} {
       ASSERT_STRICT_DEBUG(low_ <= high_, STRICT_VALUE_DIAG_STR(low, high));
       if constexpr(Floating<T>) {
-         // Use lowest and highest instead of isfinite to preserve constexpr in C++20.
+         // Use lowest and highest instead of isfinites to preserve constexpr in C++20.
          ASSERT_STRICT_DEBUG_MSG(low_ >= constants::lowest<T>,
                                  "Random generator requires finite interval bounds.");
          ASSERT_STRICT_DEBUG_MSG(high_ <= constants::highest<T>,
@@ -68,7 +68,7 @@ private:
    // Full-period LCG modulo 2^64: multiplier is 1 modulo 4 and increment is odd.
    static constexpr auto multiplier = 6'364'136'223'846'793'005_sul;
    static constexpr auto increment = 1'442'695'040'888'963'407_sul;
-   static constexpr StrictLDouble modulus{0x1p64L};
+   static constexpr Strict<long double> modulus{0x1p64L};
    StrictULong previous_;
    const Strict<T> low_;
    const Strict<T> high_;
@@ -95,13 +95,13 @@ private:
             // For low_ and high_ in [-1, 1], use high_ - low_ subtraction instead of halving to
             // avoid underflow to zero for subnormal numbers.
             if(low_ >= -One<T> && high_ <= One<T>) {
-               return clamp(low_ + t * (high_ - low_), low_, high_);
+               return clamps(low_ + t * (high_ - low_), low_, high_);
             }
             // Otherwise, halve the endpoints to avoid overflow in high_ - low_.
             const Strict<T> half = One<T> / strict_cast<T>(2);
             const Strict<T> half_width = (high_ * half) - (low_ * half);
             const Strict<T> value = low_ + t * half_width + t * half_width;
-            return clamp(value, low_, high_);
+            return clamps(value, low_, high_);
          }
       }
    }

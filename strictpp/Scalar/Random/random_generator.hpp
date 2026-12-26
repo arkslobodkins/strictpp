@@ -42,7 +42,7 @@ auto construct_distribution(Strict<T> low, Strict<T> high) {
    // Standard library real distribution requires that low ≤ high and high - low ≤
    // std::numeric_limits<T>::max().
    ASSERT_STRICT_DEBUG(low <= high, STRICT_VALUE_DIAG_STR(low, high));
-   ASSERT_STRICT_DEBUG_MSG(isfinite(high - low),
+   ASSERT_STRICT_DEBUG_MSG(isfinites(high - low),
                            "Uniform real distribution requires a finite interval width.",
                            STRICT_VALUE_DIAG_STR(low, high));
    return std::uniform_real_distribution<T>{low.val(), high.val()};
@@ -56,7 +56,7 @@ inline auto construct_quad_distribution(Strict128 low, Strict128 high) {
    // condition may be evaluated to true after converting to long double even if it was false
    // originally.
    ASSERT_STRICT_DEBUG(low <= high, STRICT_VALUE_DIAG_STR(low, high));
-   ASSERT_STRICT_DEBUG_MSG(isfinite(high.sld() - low.sld()),
+   ASSERT_STRICT_DEBUG_MSG(isfinites(high.sld() - low.sld()),
                            "Bounds converted to long double must have a finite interval width.",
                            STRICT_VALUE_DIAG_STR(low, high));
    return std::uniform_real_distribution<long double>{real_cast<long double>(low),
@@ -151,7 +151,7 @@ public:
 
    Strict128 random() const {
       const auto converted_sample = Strict{dst_(random_engine())}.sq();
-      return clamp(converted_sample, low_, high_);
+      return clamps(converted_sample, low_, high_);
    }
 
 private:

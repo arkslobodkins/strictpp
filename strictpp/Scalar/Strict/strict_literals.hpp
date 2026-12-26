@@ -154,7 +154,7 @@ consteval Strict<double> operator""_sd(long double x) {
 
 /// @brief Converts a floating-point literal to `Strict<long double>`.
 /// @pre `x` is finite.
-consteval Strict<long double> operator""_sld(long double x) {
+consteval Strict<long double> operator""_sl(long double x) {
    ASSERT_STRICT_ALWAYS_MSG(constants::lowest<long double>.val() <= x
                                && x <= constants::highest<long double>.val(),
                             "long double literal must be finite.");

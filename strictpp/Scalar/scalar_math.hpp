@@ -23,13 +23,13 @@ namespace spp {
 
 
 template <ScalarArithmetic S>
-constexpr S square(const S& x) noexcept(noexcept(x * x)) {
+constexpr S squares(const S& x) noexcept(noexcept(x * x)) {
    return x * x;
 }
 
 
 template <ScalarArithmetic S>
-constexpr S cube(const S& x) noexcept(noexcept(x * x * x)) {
+constexpr S cubes(const S& x) noexcept(noexcept(x * x * x)) {
    return x * x * x;
 }
 
@@ -46,7 +46,7 @@ constexpr StrictBool all_zero(const S& x, const Rest&... xs) noexcept {
 /// @return Whether every argument is finite.
 template <ScalarFloating S, SameAs<S>... Rest>
 CONSTEXPR_MATH_2023 StrictBool all_finite(const S& x, const Rest&... xs) noexcept {
-   return (isfinite(x) && ... && isfinite(xs));
+   return (isfinites(x) && ... && isfinites(xs));
 }
 
 
@@ -54,7 +54,7 @@ CONSTEXPR_MATH_2023 StrictBool all_finite(const S& x, const Rest&... xs) noexcep
 /// @return Whether any argument contains NaN.
 template <ScalarFloating S, SameAs<S>... Rest>
 CONSTEXPR_MATH_2023 StrictBool any_nan(const S& x, const Rest&... xs) noexcept {
-   return (isnan(x) || ... || isnan(xs));
+   return (isnans(x) || ... || isnans(xs));
 }
 
 
@@ -62,7 +62,7 @@ CONSTEXPR_MATH_2023 StrictBool any_nan(const S& x, const Rest&... xs) noexcept {
 /// @return Whether any argument contains infinity.
 template <ScalarFloating S, SameAs<S>... Rest>
 CONSTEXPR_MATH_2023 StrictBool any_inf(const S& x, const Rest&... xs) noexcept {
-   return (isinf(x) || ... || isinf(xs));
+   return (isinfs(x) || ... || isinfs(xs));
 }
 
 
