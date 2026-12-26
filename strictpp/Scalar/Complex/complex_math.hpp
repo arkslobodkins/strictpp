@@ -37,36 +37,36 @@ constexpr StrictBool is_zero(const Complex<S>& x) noexcept {
 
 /// @return Absolute value of `x`, which is the magnitude of `x`.
 template <StrictStandardFloating S>
-CONSTEXPR_COMPLEX_MATH_2026 S abss(const Complex<S>& x) noexcept {
+CONSTEXPR_COMPLEX_MATH_2026 S abs(const Complex<S>& x) noexcept {
    return S{std::abs(x.val())};
 }
 
 
 /// @return Reciprocal of `x`.
 template <StrictStandardFloating S>
-constexpr Complex<S> invs(const Complex<S>& x) noexcept {
+constexpr Complex<S> inv(const Complex<S>& x) noexcept {
    return One<ValueTypeOf<S>> / x;
 }
 
 
 /// @return Whether at least one component of `x` is infinite.
 template <StrictStandardFloating S>
-CONSTEXPR_MATH_2023 StrictBool isinfs(const Complex<S>& x) noexcept {
-   return isinfs(x.real()) || isinfs(x.imag());
+CONSTEXPR_MATH_2023 StrictBool isinf(const Complex<S>& x) noexcept {
+   return isinf(x.real()) || isinf(x.imag());
 }
 
 
 /// @return Whether at least one component of `x` is NaN.
 template <StrictStandardFloating S>
-CONSTEXPR_MATH_2023 StrictBool isnans(const Complex<S>& x) noexcept {
-   return isnans(x.real()) || isnans(x.imag());
+CONSTEXPR_MATH_2023 StrictBool isnan(const Complex<S>& x) noexcept {
+   return isnan(x.real()) || isnan(x.imag());
 }
 
 
 /// @return Whether both components of `x` are finite.
 template <StrictStandardFloating S>
-CONSTEXPR_MATH_2023 StrictBool isfinites(const Complex<S>& x) noexcept {
-   return isfinites(x.real()) && isfinites(x.imag());
+CONSTEXPR_MATH_2023 StrictBool isfinite(const Complex<S>& x) noexcept {
+   return isfinite(x.real()) && isfinite(x.imag());
 }
 
 

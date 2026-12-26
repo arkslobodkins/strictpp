@@ -65,13 +65,13 @@ constexpr StrictLong binom_coeff(ImplicitInt n, ImplicitInt k) {
    const StrictLong K = k.get();
    ASSERT_STRICT_DEBUG(K >= 0_sl, STRICT_VALUE_DIAG_STR(K));
    ASSERT_STRICT_DEBUG(N >= K, STRICT_VALUE_DIAG_STR(N, K));
-   const StrictLong count = mins(K, N - K);
+   const StrictLong count = min(K, N - K);
    const StrictLong offset = N - count;
 
    auto product = 1_sl;
    for(auto i = 1_sl; i <= count; ++i) {
       const StrictLong numerator = offset + i;
-      const StrictLong divisor = gcds(numerator, i);
+      const StrictLong divisor = gcd(numerator, i);
       const StrictLong factor = numerator / divisor;
       // The next binomial coefficient, product * factor / (i / divisor), is an integer.
       // Since i / divisor is coprime to factor, it must divide product exactly.
@@ -97,7 +97,7 @@ constexpr Strict<T> fast_pows_int(Strict<T> base, ImplicitInt p) noexcept {
       // For p < 0, evaluate (1 / base)^|p| directly, avoiding the
       // intermediate base^|p| and its potential overflow or underflow.
       // The final result may still overflow or underflow.
-      base = invs(base);
+      base = inv(base);
    }
    for(;;) {
       if(is_odd(remaining_exponent)) {

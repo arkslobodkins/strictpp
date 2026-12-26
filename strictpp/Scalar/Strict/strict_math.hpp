@@ -76,7 +76,7 @@ CONSTEXPR_MATH_2023 StrictBool is_neg_zero(Strict<T> x) noexcept {
 /// zero values and NaN.
 template <Real T>
    requires(!UnsignedInteger<T>)
-constexpr Strict<T> signs(Strict<T> x) noexcept {
+constexpr Strict<T> sign(Strict<T> x) noexcept {
    return x < Zero<T> ? -One<T> : x > Zero<T> ? One<T> : Zero<T>;
 }
 
@@ -92,7 +92,7 @@ constexpr StrictBool opposite_sign(Strict<T> x, Strict<T> y) noexcept {
 /// @pre For signed integers, `x` is not `constants::lowest<T>`.
 /// @return The absolute value of `x`, or NaN if `x` is NaN. Both zero signs return positive zero.
 template <Real T>
-constexpr Strict<T> abss(Strict<T> x) noexcept(!SignedInteger<T>) {
+constexpr Strict<T> abs(Strict<T> x) noexcept(!SignedInteger<T>) {
    if constexpr(UnsignedInteger<T>) {
       return x;
    } else {
@@ -108,7 +108,7 @@ constexpr Strict<T> abss(Strict<T> x) noexcept(!SignedInteger<T>) {
 
 /// @return min(x, y); equal arguments return `y`.
 template <Integer T>
-constexpr Strict<T> mins(Strict<T> x, Strict<T> y) noexcept {
+constexpr Strict<T> min(Strict<T> x, Strict<T> y) noexcept {
    return x < y ? x : y;
 }
 
@@ -116,11 +116,11 @@ constexpr Strict<T> mins(Strict<T> x, Strict<T> y) noexcept {
 /// @return min(x, y); equal arguments return `y`, except that opposite signed zeros return
 /// negative zero. Returns a NaN argument if present, preferring `x` when both are NaN.
 template <Floating T>
-CONSTEXPR_MATH_2023 Strict<T> mins(Strict<T> x, Strict<T> y) noexcept {
-   if(isnans(x)) {
+CONSTEXPR_MATH_2023 Strict<T> min(Strict<T> x, Strict<T> y) noexcept {
+   if(isnan(x)) {
       return x;
    }
-   if(isnans(y)) {
+   if(isnan(y)) {
       return y;
    }
    if(x == Zero<T> && y == Zero<T>) {
@@ -132,7 +132,7 @@ CONSTEXPR_MATH_2023 Strict<T> mins(Strict<T> x, Strict<T> y) noexcept {
 
 /// @return max(x, y); equal arguments return `y`.
 template <Integer T>
-constexpr Strict<T> maxs(Strict<T> x, Strict<T> y) noexcept {
+constexpr Strict<T> max(Strict<T> x, Strict<T> y) noexcept {
    return x > y ? x : y;
 }
 
@@ -140,11 +140,11 @@ constexpr Strict<T> maxs(Strict<T> x, Strict<T> y) noexcept {
 /// @return max(x, y); equal arguments return `y`, except that opposite signed zeros return
 /// positive zero. Returns a NaN argument if present, preferring `x` when both are NaN.
 template <Floating T>
-CONSTEXPR_MATH_2023 Strict<T> maxs(Strict<T> x, Strict<T> y) noexcept {
-   if(isnans(x)) {
+CONSTEXPR_MATH_2023 Strict<T> max(Strict<T> x, Strict<T> y) noexcept {
+   if(isnan(x)) {
       return x;
    }
-   if(isnans(y)) {
+   if(isnan(y)) {
       return y;
    }
    if(x == Zero<T> && y == Zero<T>) {
@@ -157,7 +157,7 @@ CONSTEXPR_MATH_2023 Strict<T> maxs(Strict<T> x, Strict<T> y) noexcept {
 /// @return Reciprocal of `x`.
 /// @note Useful in generic code, where the `Floating` constraint rejects integer arguments.
 template <Floating T>
-constexpr Strict<T> invs(Strict<T> x) noexcept {
+constexpr Strict<T> inv(Strict<T> x) noexcept {
    return One<T> / x;
 }
 
@@ -198,7 +198,7 @@ constexpr StrictBool in_closed(Value<T> x, Low<T> low, High<T> high) {
 /// but must not be NaN.
 /// @return `x` clamped to [low, high].
 template <Real T>
-constexpr Strict<T> clamps(Strict<T> x, Strict<T> low, Strict<T> high) {
+constexpr Strict<T> clamp(Strict<T> x, Strict<T> low, Strict<T> high) {
    if constexpr(Floating<T>) {
       // Use self-comparison instead of isnans to guarantee constexpr in C++20.
       ASSERT_STRICT_DEBUG_MSG(x == x, "Clamp value must not be NaN.");
@@ -215,7 +215,7 @@ constexpr Strict<T> clamps(Strict<T> x, Strict<T> low, Strict<T> high) {
 /// @pre For signed integers, neither `x` nor `y` is `constants::lowest<T>`.
 /// @return The greatest common divisor of |x| and |y|; returns 0 if both are zero.
 template <Integer T>
-constexpr Strict<T> gcds(Strict<T> x, Strict<T> y) noexcept(!SignedInteger<T>) {
+constexpr Strict<T> gcd(Strict<T> x, Strict<T> y) noexcept(!SignedInteger<T>) {
    if constexpr(SignedInteger<T>) {
       ASSERT_STRICT_DEBUG_MSG(x != constants::lowest<T>,
                               "First GCD argument has an unrepresentable absolute value.");
@@ -227,19 +227,19 @@ constexpr Strict<T> gcds(Strict<T> x, Strict<T> y) noexcept(!SignedInteger<T>) {
 
 
 template <Floating T>
-CONSTEXPR_MATH_2023 StrictBool isinfs(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2023 StrictBool isinf(Strict<T> x) noexcept {
    return StrictBool{std::isinf(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2023 StrictBool isnans(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2023 StrictBool isnan(Strict<T> x) noexcept {
    return StrictBool{std::isnan(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2023 StrictBool isfinites(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2023 StrictBool isfinite(Strict<T> x) noexcept {
    return StrictBool{std::isfinite(T{x})};
 }
 

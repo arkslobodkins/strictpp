@@ -56,7 +56,7 @@ CONSTEXPR_MATH_2023 StrictBool within_tol_abs(Strict<T> x, Strict<T> y,
    ASSERT_STRICT_DEBUG(tol >= Zero<T> && !isnans(tol), STRICT_VALUE_DIAG_STR(tol));
 
    // An infinite tol accepts any pair without NaNs, including infinities of the same sign.
-   if(!isnans(x) && !isnans(y) && isinfs(tol)) {
+   if(!isnan(x) && !isnan(y) && isinf(tol)) {
       return true_sb;
    }
    // Even with finite thresholds, always return true if x and y are equal, including when they are
@@ -66,16 +66,16 @@ CONSTEXPR_MATH_2023 StrictBool within_tol_abs(Strict<T> x, Strict<T> y,
    }
 
    if(opposite_sign(x, y)) {
-      const Strict<T> abs1 = abss(x);
-      const Strict<T> abs2 = abss(y);
-      const Strict<T> max_abs = maxs(abs1, abs2);
+      const Strict<T> abs1 = abs(x);
+      const Strict<T> abs2 = abs(y);
+      const Strict<T> max_abs = max(abs1, abs2);
       if(max_abs > tol) {
          return false_sb;
       }
       // Subtract the larger magnitude to preserve symmetry at rounding boundaries.
-      return mins(abs1, abs2) <= tol - max_abs;
+      return min(abs1, abs2) <= tol - max_abs;
    }
-   return abss(x - y) <= tol;
+   return abs(x - y) <= tol;
 }
 
 
@@ -98,11 +98,11 @@ CONSTEXPR_MATH_2023 StrictBool within_tol_rel(Strict<T> x, Strict<T> y,
    ASSERT_STRICT_DEBUG(near_zero >= Zero<T> && !isnans(near_zero),
                        STRICT_VALUE_DIAG_STR(near_zero));
 
-   if(isnans(x) || isnans(y)) {
+   if(isnan(x) || isnan(y)) {
       return false_sb;
    }
    // An infinite tol or near_zero accepts any pair without NaNs.
-   if(isinfs<T>(tol) || isinfs<T>(near_zero)) {
+   if(isinf<T>(tol) || isinf<T>(near_zero)) {
       return true_sb;
    }
 
@@ -112,13 +112,13 @@ CONSTEXPR_MATH_2023 StrictBool within_tol_rel(Strict<T> x, Strict<T> y,
       return true_sb;
    }
    // With finite thresholds, reject infinite operands before computing the relative error.
-   if(isinfs(x) || isinfs(y)) {
+   if(isinf(x) || isinf(y)) {
       return false_sb;
    }
 
-   const Strict<T> abs1 = abss(x);
-   const Strict<T> abs2 = abss(y);
-   const Strict<T> max_abs = maxs(abs1, abs2);
+   const Strict<T> abs1 = abs(x);
+   const Strict<T> abs2 = abs(y);
+   const Strict<T> max_abs = max(abs1, abs2);
    if(max_abs <= near_zero) {
       return true_sb;
    }
@@ -126,7 +126,7 @@ CONSTEXPR_MATH_2023 StrictBool within_tol_rel(Strict<T> x, Strict<T> y,
       // Normalize opposite-sign magnitudes before adding to avoid overflowing the difference.
       return abs1 / max_abs + abs2 / max_abs <= tol;
    }
-   return abss(x - y) / max_abs <= tol;
+   return abs(x - y) / max_abs <= tol;
 }
 
 
@@ -135,7 +135,7 @@ CONSTEXPR_MATH_2023 StrictBool within_tol_rel(Strict<T> x, Strict<T> y,
 /// decisions near the tolerance boundary for opposite-sign inputs.
 template <Floating T>
 constexpr Strict<T> abs_error(Strict<T> approx, Strict<T> exact) noexcept {
-   return abss(approx - exact);
+   return abs(approx - exact);
 }
 
 
@@ -147,7 +147,7 @@ constexpr Strict<T> abs_error(Strict<T> approx, Strict<T> exact) noexcept {
 template <Floating T>
 [[nodiscard]] CONSTEXPR_MATH_2023 std::optional<Strict<T>> rel_error(Strict<T> approx,
                                                                      Strict<T> exact) noexcept {
-   if(!(isfinites(approx) && isfinites(exact))) {
+   if(!(isfinite(approx) && isfinite(exact))) {
       return {std::nullopt};
    }
 
@@ -160,9 +160,9 @@ template <Floating T>
 
    if(opposite_sign(approx, exact)) {
       // For opposite signs, divide before adding to avoid overflow.
-      return {abss(approx / exact) + One<T>};
+      return {abs(approx / exact) + One<T>};
    }
-   return {abss((approx - exact) / exact)};
+   return {abs((approx - exact) / exact)};
 }
 
 

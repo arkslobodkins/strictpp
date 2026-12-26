@@ -95,13 +95,13 @@ private:
             // For low_ and high_ in [-1, 1], use high_ - low_ subtraction instead of halving to
             // avoid underflow to zero for subnormal numbers.
             if(low_ >= -One<T> && high_ <= One<T>) {
-               return clamps(low_ + t * (high_ - low_), low_, high_);
+               return clamp(low_ + t * (high_ - low_), low_, high_);
             }
             // Otherwise, halve the endpoints to avoid overflow in high_ - low_.
             const Strict<T> half = One<T> / strict_cast<T>(2);
             const Strict<T> half_width = (high_ * half) - (low_ * half);
             const Strict<T> value = low_ + t * half_width + t * half_width;
-            return clamps(value, low_, high_);
+            return clamp(value, low_, high_);
          }
       }
    }
