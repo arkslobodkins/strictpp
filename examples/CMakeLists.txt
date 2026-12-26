@@ -10,5 +10,4 @@ foreach (CPPFILE IN LISTS CPPFILES)
     set_target_properties(${CPPNAME} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/strictpp/examples")
     target_link_libraries(${CPPNAME} PRIVATE strictpp_core)
-    target_compile_definitions(${CPPNAME} PRIVATE)
 endforeach ()
