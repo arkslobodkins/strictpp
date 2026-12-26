@@ -61,6 +61,10 @@ constexpr inline StrictBool false_sb{false};
 namespace constants {
 
 
+template <Floating T>
+constexpr inline Strict<T> infinity{std::numeric_limits<T>::infinity()};
+
+
 /// @brief Difference between 1 and the next larger representable value of `T`.
 /// @note For binary round-to-nearest arithmetic, unit roundoff is `epsilon<T> / 2`.
 template <Floating T>

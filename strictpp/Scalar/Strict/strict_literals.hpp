@@ -7,7 +7,9 @@
 /// @details Provides additional safety compared to C++ numeric literals.
 /// In particular, integer, standard floating-point, and 16-bit floating-point literals reject
 /// out-of-range values at compile time. The `_sf`, `_sd`, `_sf16`, and `_sbf16` literals also
-/// detect underflow to zero during conversion from `long double` at compile time.
+/// detect underflow to zero during conversion from `long double` at compile time. The `_sq`
+/// literal converts directly to `float128` at runtime and rejects overflow to infinity and
+/// underflow to zero while accepting representable subnormal values.
 
 
 #pragma once
@@ -19,6 +21,16 @@
 #include "strict_constants.hpp"
 #include "strict_traits.hpp"
 #include "strict_val.hpp"
+
+#ifdef STRICT_FLOAT128
+#include <algorithm>
+#include <array>
+#include <cfenv>
+#include <charconv>
+#include <cmath>
+#include <string_view>
+#include <system_error>
+#endif
 
 
 namespace spp::detail {
@@ -37,6 +49,49 @@ consteval Strict<T> to_lower_precision_literal(long double x) {
    ASSERT_STRICT_ALWAYS_MSG(!(converted == T{0} && x != 0.0L), "Literal underflowed to zero.");
    return Strict{converted};
 }
+
+
+#ifdef STRICT_FLOAT128
+class FloatingEnvironmentGuard final {
+public:
+   FloatingEnvironmentGuard() {
+      ASSERT_STRICT_ALWAYS_MSG(std::fegetenv(&saved_) == 0,
+                               "Could not save the floating-point environment.");
+   }
+
+   FloatingEnvironmentGuard(const FloatingEnvironmentGuard&) = delete;
+   FloatingEnvironmentGuard& operator=(const FloatingEnvironmentGuard&) = delete;
+
+   ~FloatingEnvironmentGuard() noexcept {
+      ASSERT_STRICT_ABORT_ALWAYS_MSG(std::fesetenv(&saved_) == 0,
+                                     "Could not restore the floating-point environment.");
+   }
+
+private:
+   std::fenv_t saved_{};
+};
+
+
+inline Strict128 parse_nonzero_float128_literal(const std::string_view token, std::chars_format fmt,
+                                                const std::string_view literal) {
+   // Save the environment separately in case feholdexcept fails after changing it.
+   const FloatingEnvironmentGuard guard;
+   std::fenv_t held{};
+   ASSERT_STRICT_ALWAYS_MSG(std::feholdexcept(&held) == 0,
+                            "Could not suppress floating-point traps.");
+   // std::fesetround is not used since std::from_chars rounds to nearest independently of the
+   // current rounding mode.
+   float128 x{};
+   const auto end = token.data() + token.size();
+   const auto [ptr, ec] = std::from_chars(token.data(), end, x, fmt);
+   ASSERT_STRICT_ALWAYS_MSG(
+      ec != std::errc::invalid_argument && ptr == end, "Invalid float128 literal.", literal);
+   ASSERT_STRICT_ALWAYS_MSG(ec == std::errc{} && std::isfinite(x) && x != 0,
+                            "float128 literal overflowed to infinity or underflowed to zero.",
+                            literal);
+   return Strict128{x};
+}
+#endif
 
 
 } // namespace spp::detail
@@ -119,6 +174,36 @@ consteval Strict<float16> operator""_sf16(long double x) {
 /// @copydetails operator""_sf(long double)
 consteval Strict<bfloat16> operator""_sbf16(long double x) {
    return detail::to_lower_precision_literal<bfloat16>(x);
+}
+#endif
+
+
+#ifdef STRICT_FLOAT128
+/// @brief Converts a floating-point literal to `Strict<float128>` at runtime.
+/// @pre The literal is within the finite range of `float128` and conversion does not
+/// underflow to zero.
+template <char... chars>
+Strict128 operator""_sq() {
+   static constexpr char text[] = {chars..., '\0'};
+   static constexpr std::string_view literal{text};
+   constexpr bool hex = literal.starts_with("0x") || literal.starts_with("0X");
+   static_assert(literal.find_first_of(hex ? "pP" : ".eE") != std::string_view::npos,
+                 "A float128 literal requires floating-point syntax.");
+
+   // from_chars accepts neither digit separators nor a hexadecimal prefix.
+   static constexpr auto filtered = [] {
+      std::array<char, sizeof...(chars) + 1> result{};
+      std::ranges::remove_copy(literal.substr(hex ? 2 : 0), result.begin(), '\'');
+      return result;
+   }();
+   constexpr std::string_view token{filtered.data()};
+   // Only the significand determines whether a zero result is legitimate.
+   constexpr auto significand = token.substr(0, token.find_first_of(hex ? "pP" : "eE"));
+   if constexpr(significand.find_first_not_of("0.") == std::string_view::npos) {
+      return Strict128{};
+   }
+   constexpr auto fmt = hex ? std::chars_format::hex : std::chars_format::general;
+   return detail::parse_nonzero_float128_literal(token, fmt, literal);
 }
 #endif
 

@@ -55,7 +55,7 @@ function(strictpp_check_stdfloat RESULT)
         print(sqrts(1._sf16), sqrts(1._sbf16));
       #endif
       #ifdef STRICT_FLOAT128
-        print(sqrts(Strict{1.f128}));
+        print(sqrts(1._sq));
       #endif
       }
    ]=])
