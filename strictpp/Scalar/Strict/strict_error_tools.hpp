@@ -43,7 +43,7 @@ struct [[nodiscard]] DefaultTol<T> {
 
 /// @brief Tests whether `x` and `y` are within the absolute tolerance `tol`.
 /// Avoids overflow for inputs of opposite signs and takes additional care when
-/// `abss(x - y)` is near `tol`.
+/// `abs(x - y)` is near `tol`.
 /// @pre `tol` is nonnegative and not NaN. Positive infinity is allowed.
 /// @return `false` if either input is NaN. Otherwise, returns `true` if `tol` is
 /// infinite or if `x == y`, including matching infinities. Otherwise, returns
@@ -53,7 +53,7 @@ struct [[nodiscard]] DefaultTol<T> {
 template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool within_tol_abs(Strict<T> x, Strict<T> y,
                                               Strict<T> tol = DefaultTol<T>::value) {
-   ASSERT_STRICT_DEBUG(tol >= Zero<T> && !isnans(tol), STRICT_VALUE_DIAG_STR(tol));
+   ASSERT_STRICT_DEBUG(tol >= Zero<T> && !isnan(tol), STRICT_VALUE_DIAG_STR(tol));
 
    // An infinite tol accepts any pair without NaNs, including infinities of the same sign.
    if(!isnan(x) && !isnan(y) && isinf(tol)) {
@@ -94,9 +94,8 @@ template <Floating T>
 CONSTEXPR_MATH_2023 StrictBool within_tol_rel(Strict<T> x, Strict<T> y,
                                               Strict<T> tol = DefaultTol<T>::value,
                                               Strict<T> near_zero = Zero<T>) {
-   ASSERT_STRICT_DEBUG(tol >= Zero<T> && !isnans(tol), STRICT_VALUE_DIAG_STR(tol));
-   ASSERT_STRICT_DEBUG(near_zero >= Zero<T> && !isnans(near_zero),
-                       STRICT_VALUE_DIAG_STR(near_zero));
+   ASSERT_STRICT_DEBUG(tol >= Zero<T> && !isnan(tol), STRICT_VALUE_DIAG_STR(tol));
+   ASSERT_STRICT_DEBUG(near_zero >= Zero<T> && !isnan(near_zero), STRICT_VALUE_DIAG_STR(near_zero));
 
    if(isnan(x) || isnan(y)) {
       return false_sb;

@@ -200,7 +200,7 @@ constexpr StrictBool in_closed(Value<T> x, Low<T> low, High<T> high) {
 template <Real T>
 constexpr Strict<T> clamp(Strict<T> x, Strict<T> low, Strict<T> high) {
    if constexpr(Floating<T>) {
-      // Use self-comparison instead of isnans to guarantee constexpr in C++20.
+      // Use self-comparison instead of isnan to guarantee constexpr in C++20.
       ASSERT_STRICT_DEBUG_MSG(x == x, "Clamp value must not be NaN.");
       ASSERT_STRICT_DEBUG_MSG(low == low, "Clamp lower bound must not be NaN.");
       ASSERT_STRICT_DEBUG_MSG(high == high, "Clamp upper bound must not be NaN.");
@@ -245,67 +245,67 @@ CONSTEXPR_MATH_2023 StrictBool isfinite(Strict<T> x) noexcept {
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> exps(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> exp(Strict<T> x) noexcept {
    return Strict<T>{std::exp(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> logs(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> log(Strict<T> x) noexcept {
    return Strict<T>{std::log(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> log2s(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> log2(Strict<T> x) noexcept {
    return Strict<T>{std::log2(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> log10s(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> log10(Strict<T> x) noexcept {
    return Strict<T>{std::log10(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> sqrts(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> sqrt(Strict<T> x) noexcept {
    return Strict<T>{std::sqrt(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> cbrts(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> cbrt(Strict<T> x) noexcept {
    return Strict<T>{std::cbrt(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> sins(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> sin(Strict<T> x) noexcept {
    return Strict<T>{std::sin(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> coss(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> cos(Strict<T> x) noexcept {
    return Strict<T>{std::cos(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> tans(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> tan(Strict<T> x) noexcept {
    return Strict<T>{std::tan(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2023 Strict<T> floors(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2023 Strict<T> floor(Strict<T> x) noexcept {
    return Strict<T>{std::floor(T{x})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2023 Strict<T> ceils(Strict<T> x) noexcept {
+CONSTEXPR_MATH_2023 Strict<T> ceil(Strict<T> x) noexcept {
    return Strict<T>{std::ceil(T{x})};
 }
 
@@ -318,7 +318,7 @@ CONSTEXPR_MATH_2023 Strict<T> ceils(Strict<T> x) noexcept {
 /// Uses integer arithmetic and returns `Strict<T>`, preserving exact representable integer results.
 /// `std::pow` returns a floating-point result even for integer arguments and may lose precision.
 template <Integer T>
-constexpr Strict<T> pows(Strict<T> x, Strict<T> p) {
+constexpr Strict<T> pow(Strict<T> x, Strict<T> p) {
    if constexpr(SignedInteger<T>) {
       ASSERT_STRICT_DEBUG(p >= Zero<T>, STRICT_VALUE_DIAG_STR(p));
    }
@@ -338,13 +338,13 @@ constexpr Strict<T> pows(Strict<T> x, Strict<T> p) {
 
 
 template <Floating T>
-CONSTEXPR_MATH_2026 Strict<T> pows(Strict<T> x, Strict<T> p) noexcept {
+CONSTEXPR_MATH_2026 Strict<T> pow(Strict<T> x, Strict<T> p) noexcept {
    return Strict<T>{std::pow(T{x}, T{p})};
 }
 
 
 template <Floating T>
-CONSTEXPR_MATH_2023 Strict<T> fmas(Strict<T> x, Strict<T> y, Strict<T> z) noexcept {
+CONSTEXPR_MATH_2023 Strict<T> fma(Strict<T> x, Strict<T> y, Strict<T> z) noexcept {
    return Strict<T>{std::fma(T{x}, T{y}, T{z})};
 }
 
