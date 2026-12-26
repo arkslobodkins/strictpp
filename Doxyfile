@@ -23,5 +23,6 @@ EXPAND_ONLY_PREDEF = YES
 PREDEFINED = CONSTEXPR_MATH_2023=constexpr \
              CONSTEXPR_MATH_2026=constexpr \
              CONSTEXPR_COMPLEX_MATH_2026=constexpr \
+             STRICT_STDFLOAT \
              STRICT_FLOAT128 \
              STRICT_FLOAT16
