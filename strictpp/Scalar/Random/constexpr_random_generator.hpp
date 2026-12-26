@@ -46,7 +46,7 @@ public:
         high_{high} {
       ASSERT_STRICT_DEBUG(low_ <= high_, STRICT_VALUE_DIAG_STR(low, high));
       if constexpr(Floating<T>) {
-         // Use lowest and highest instead of isfinites to preserve constexpr in C++20.
+         // Use lowest and highest instead of isfinite to preserve constexpr in C++20.
          ASSERT_STRICT_DEBUG_MSG(low_ >= constants::lowest<T>,
                                  "Random generator requires finite interval bounds.");
          ASSERT_STRICT_DEBUG_MSG(high_ <= constants::highest<T>,
