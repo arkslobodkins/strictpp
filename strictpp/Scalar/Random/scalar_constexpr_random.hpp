@@ -31,14 +31,14 @@ namespace detail {
 
 
 template <Builtin T>
-constexpr Strict<T> constexpr_rands(StrictULong seed, Strict<T> low, Strict<T> high) {
+constexpr Strict<T> cx_rnd(StrictULong seed, Strict<T> low, Strict<T> high) {
    ConstexprRandomGenerator<T> g{seed, low, high};
    return g.random();
 }
 
 
 template <Real T>
-constexpr Strict<T> constexpr_rands_not0(StrictULong seed, Strict<T> low, Strict<T> high) {
+constexpr Strict<T> cx_rnd_not0(StrictULong seed, Strict<T> low, Strict<T> high) {
    ASSERT_STRICT_DEBUG_MSG(!(is_zero(low) && is_zero(high)),
                            "Cannot generate a nonzero value from [0, 0].");
 
@@ -52,8 +52,8 @@ constexpr Strict<T> constexpr_rands_not0(StrictULong seed, Strict<T> low, Strict
 
 
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands(StrictULong seed, const StrictComplex<T>& low,
-                                                   const StrictComplex<T>& high) {
+constexpr StrictComplex<T> cx_complex_rnd(StrictULong seed, const StrictComplex<T>& low,
+                                          const StrictComplex<T>& high) {
    ConstexprRandomGenerator<T> real_generator{seed, low.real(), high.real()};
    ConstexprRandomGenerator<T> imag_generator{seed, low.imag(), high.imag()};
    // Offset the imaginary stream so components use consecutive generator states.
@@ -63,9 +63,8 @@ constexpr StrictComplex<T> constexpr_complex_rands(StrictULong seed, const Stric
 
 
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands_not0(StrictULong seed,
-                                                        const StrictComplex<T>& low,
-                                                        const StrictComplex<T>& high) {
+constexpr StrictComplex<T> cx_complex_rnd_not0(StrictULong seed, const StrictComplex<T>& low,
+                                               const StrictComplex<T>& high) {
    ASSERT_STRICT_DEBUG_MSG(!(is_zero(low) && is_zero(high)),
                            "Cannot generate a nonzero complex value from the zero rectangle.");
    ConstexprRandomGenerator<T> real_generator{seed, low.real(), high.real()};
@@ -92,46 +91,46 @@ constexpr StrictComplex<T> constexpr_complex_rands_not0(StrictULong seed,
 /// @pre `low <= high`.
 /// @pre For floating-point types, `low` and `high` are finite.
 template <Real T>
-constexpr Strict<T> constexpr_rands(Seed seed, Strict<T> low, Strict<T> high) {
-   return detail::constexpr_rands(seed.get(), low, high);
+constexpr Strict<T> cx_rnd(Seed seed, Strict<T> low, Strict<T> high) {
+   return detail::cx_rnd(seed.get(), low, high);
 }
 
 
-/// @copydoc constexpr_rands(Seed, Strict<T>, Strict<T>)
+/// @copydoc cx_rnd(Seed, Strict<T>, Strict<T>)
 template <Real T>
-constexpr Strict<T> constexpr_rands(Seed seed, Low<T> low, High<T> high) {
-   return detail::constexpr_rands(seed.get(), low.get(), high.get());
+constexpr Strict<T> cx_rnd(Seed seed, Low<T> low, High<T> high) {
+   return detail::cx_rnd(seed.get(), low.get(), high.get());
 }
 
 
 /// @brief Generates a random value on the interval [0, 1] (or [false, true] if `T` is `bool`).
 template <Builtin T>
-constexpr Strict<T> constexpr_rands(Seed seed) noexcept {
-   return detail::constexpr_rands(seed.get(), Zero<T>, One<T>);
+constexpr Strict<T> cx_rnd(Seed seed) noexcept {
+   return detail::cx_rnd(seed.get(), Zero<T>, One<T>);
 }
 
 
 /// @brief Generates a nonzero random value on the interval [low, high].
 /// @pre Bounds meet the preconditions of
-/// @ref constexpr_rands(Seed,Strict<T>,Strict<T>) "the bounded generator".
+/// @ref cx_rnd(Seed,Strict<T>,Strict<T>) "the bounded generator".
 /// @pre `low` and `high` are not both zero.
 template <Real T>
-constexpr Strict<T> constexpr_rands_not0(Seed seed, Strict<T> low, Strict<T> high) {
-   return detail::constexpr_rands_not0(seed.get(), low, high);
+constexpr Strict<T> cx_rnd_not0(Seed seed, Strict<T> low, Strict<T> high) {
+   return detail::cx_rnd_not0(seed.get(), low, high);
 }
 
 
-/// @copydoc constexpr_rands_not0(Seed, Strict<T>, Strict<T>)
+/// @copydoc cx_rnd_not0(Seed, Strict<T>, Strict<T>)
 template <Real T>
-constexpr Strict<T> constexpr_rands_not0(Seed seed, Low<T> low, High<T> high) {
-   return detail::constexpr_rands_not0(seed.get(), low.get(), high.get());
+constexpr Strict<T> cx_rnd_not0(Seed seed, Low<T> low, High<T> high) {
+   return detail::cx_rnd_not0(seed.get(), low.get(), high.get());
 }
 
 
 /// @brief Generates a nonzero random value on the interval [0, 1].
 template <Floating T>
-constexpr Strict<T> constexpr_rands_not0(Seed seed) noexcept {
-   return detail::constexpr_rands_not0(seed.get(), Zero<T>, One<T>);
+constexpr Strict<T> cx_rnd_not0(Seed seed) noexcept {
+   return detail::cx_rnd_not0(seed.get(), Zero<T>, One<T>);
 }
 
 
@@ -142,18 +141,18 @@ constexpr Strict<T> constexpr_rands_not0(Seed seed) noexcept {
 /// right; repeated outputs retain their last generated value. Uses `seed` for the first output
 /// and increments it for each subsequent output.
 /// @pre Bounds meet the preconditions of
-/// @ref constexpr_rands(Seed,Strict<T>,Strict<T>) "the bounded generator".
+/// @ref cx_rnd(Seed,Strict<T>,Strict<T>) "the bounded generator".
 template <typename S, typename... Args>
    requires(detail::ValidRandomArguments<S, Args...>)
-constexpr void constexpr_random(Seed seed, S& value, Args&&... values_and_bounds) {
+constexpr void cx_randomize(Seed seed, S& value, Args&&... values_and_bounds) {
    using T = detail::RandomBuiltinTypeOf<S>;
    const Low<T> low = detail::second_last_value_of(values_and_bounds...);
    const High<T> high = detail::last_value_of(values_and_bounds...);
-   value = S{constexpr_rands(seed, low, high)};
+   value = S{cx_rnd(seed, low, high)};
 
    if constexpr(sizeof...(Args) >= 3) {
       StrictULong current_seed = seed.get();
-      constexpr_random(Seed{++current_seed}, std::forward<Args>(values_and_bounds)...);
+      cx_randomize(Seed{++current_seed}, std::forward<Args>(values_and_bounds)...);
    }
 }
 
@@ -164,24 +163,24 @@ constexpr void constexpr_random(Seed seed, S& value, Args&&... values_and_bounds
 /// @pre `low.real() <= high.real()` and `low.imag() <= high.imag()`.
 /// @pre All component bounds are finite.
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands(Seed seed, const StrictComplex<T>& low,
-                                                   const StrictComplex<T>& high) {
-   return detail::constexpr_complex_rands(seed.get(), low, high);
+constexpr StrictComplex<T> cx_complex_rnd(Seed seed, const StrictComplex<T>& low,
+                                          const StrictComplex<T>& high) {
+   return detail::cx_complex_rnd(seed.get(), low, high);
 }
 
 
-/// @copydoc constexpr_complex_rands(Seed, const StrictComplex<T>&, const StrictComplex<T>&)
+/// @copydoc cx_complex_rnd(Seed, const StrictComplex<T>&, const StrictComplex<T>&)
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands(Seed seed, const ComplexLow<T>& low,
-                                                   const ComplexHigh<T>& high) {
-   return detail::constexpr_complex_rands(seed.get(), low.get(), high.get());
+constexpr StrictComplex<T> cx_complex_rnd(Seed seed, const ComplexLow<T>& low,
+                                          const ComplexHigh<T>& high) {
+   return detail::cx_complex_rnd(seed.get(), low.get(), high.get());
 }
 
 
 /// @brief Generates a random `StrictComplex` value with each component in [0, 1].
 /// @details The components use consecutive states of one seeded generator.
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands(Seed seed) noexcept {
+constexpr StrictComplex<T> cx_complex_rnd(Seed seed) noexcept {
    detail::ConstexprRandomGenerator<T> generator{seed.get()};
    return StrictComplex<T>{generator.random(), generator.random()};
 }
@@ -189,29 +188,29 @@ constexpr StrictComplex<T> constexpr_complex_rands(Seed seed) noexcept {
 
 /// @brief Generates a nonzero `StrictComplex` value in a rectangle.
 /// @pre Bounds meet the preconditions of
-/// @ref constexpr_complex_rands(Seed,const StrictComplex<T>&,const StrictComplex<T>&) "the bounded
+/// @ref cx_complex_rnd(Seed,const StrictComplex<T>&,const StrictComplex<T>&) "the bounded
 /// generator".
 /// @pre `low` and `high` are not both complex zero.
 /// @return A value with at least one nonzero component.
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands_not0(Seed seed, const StrictComplex<T>& low,
-                                                        const StrictComplex<T>& high) {
-   return detail::constexpr_complex_rands_not0(seed.get(), low, high);
+constexpr StrictComplex<T> cx_complex_rnd_not0(Seed seed, const StrictComplex<T>& low,
+                                               const StrictComplex<T>& high) {
+   return detail::cx_complex_rnd_not0(seed.get(), low, high);
 }
 
 
-/// @copydoc constexpr_complex_rands_not0(Seed, const StrictComplex<T>&, const StrictComplex<T>&)
+/// @copydoc cx_complex_rnd_not0(Seed, const StrictComplex<T>&, const StrictComplex<T>&)
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands_not0(Seed seed, const ComplexLow<T>& low,
-                                                        const ComplexHigh<T>& high) {
-   return detail::constexpr_complex_rands_not0(seed.get(), low.get(), high.get());
+constexpr StrictComplex<T> cx_complex_rnd_not0(Seed seed, const ComplexLow<T>& low,
+                                               const ComplexHigh<T>& high) {
+   return detail::cx_complex_rnd_not0(seed.get(), low.get(), high.get());
 }
 
 
 /// @brief Generates a nonzero `StrictComplex` value with each component in [0, 1].
 template <StandardFloating T>
-constexpr StrictComplex<T> constexpr_complex_rands_not0(Seed seed) noexcept {
-   return detail::constexpr_complex_rands_not0(
+constexpr StrictComplex<T> cx_complex_rnd_not0(Seed seed) noexcept {
+   return detail::cx_complex_rnd_not0(
       seed.get(), StrictComplex<T>{}, StrictComplex<T>{One<T>, One<T>});
 }
 
@@ -222,18 +221,18 @@ constexpr StrictComplex<T> constexpr_complex_rands_not0(Seed seed) noexcept {
 /// right; repeated outputs retain their last generated value. Uses `seed` for the first output and
 /// increments it for each subsequent output.
 /// @pre Bounds meet the preconditions of
-/// @ref constexpr_complex_rands(Seed,const StrictComplex<T>&,const StrictComplex<T>&) "the bounded
+/// @ref cx_complex_rnd(Seed,const StrictComplex<T>&,const StrictComplex<T>&) "the bounded
 /// generator".
 template <StandardFloating T, typename... Args>
    requires(detail::ValidComplexRandomArguments<T, Args...>)
-constexpr void constexpr_random(Seed seed, StrictComplex<T>& value, Args&&... values_and_bounds) {
+constexpr void cx_randomize(Seed seed, StrictComplex<T>& value, Args&&... values_and_bounds) {
    const ComplexLow<T> low = detail::second_last_value_of(values_and_bounds...);
    const ComplexHigh<T> high = detail::last_value_of(values_and_bounds...);
-   value = constexpr_complex_rands(seed, low, high);
+   value = cx_complex_rnd(seed, low, high);
 
    if constexpr(sizeof...(Args) >= 3) {
       StrictULong current_seed = seed.get();
-      constexpr_random(Seed{++current_seed}, std::forward<Args>(values_and_bounds)...);
+      cx_randomize(Seed{++current_seed}, std::forward<Args>(values_and_bounds)...);
    }
 }
 
@@ -242,20 +241,20 @@ namespace detail {
 
 
 template <Builtin T>
-constexpr void constexpr_random_scalar(Seed seed, T& x) noexcept {
-   x = T{spp::constexpr_rands<T>(seed)};
+constexpr void cx_randomize_scalar(Seed seed, T& x) noexcept {
+   x = T{spp::cx_rnd<T>(seed)};
 }
 
 
 template <Builtin T>
-constexpr void constexpr_random_scalar(Seed seed, Strict<T>& x) noexcept {
-   x = spp::constexpr_rands<T>(seed);
+constexpr void cx_randomize_scalar(Seed seed, Strict<T>& x) noexcept {
+   x = spp::cx_rnd<T>(seed);
 }
 
 
 template <StandardFloating T>
-constexpr void constexpr_random_scalar(Seed seed, StrictComplex<T>& x) noexcept {
-   x = spp::constexpr_complex_rands<T>(seed);
+constexpr void cx_randomize_scalar(Seed seed, StrictComplex<T>& x) noexcept {
+   x = spp::cx_complex_rnd<T>(seed);
 }
 
 
@@ -270,9 +269,9 @@ constexpr void constexpr_random_scalar(Seed seed, StrictComplex<T>& x) noexcept 
 /// components use consecutive states of one seeded generator.
 template <typename... T>
    requires(((Builtin<T> || Scalar<T>) && ...) && sizeof...(T) > 0 && ((!IsConst<T>) && ...))
-constexpr void constexpr_random(Seed seed, T&... args) noexcept {
+constexpr void cx_randomize(Seed seed, T&... args) noexcept {
    StrictULong current_seed = seed.get();
-   (..., detail::constexpr_random_scalar(Seed{current_seed++}, args));
+   (..., detail::cx_randomize_scalar(Seed{current_seed++}, args));
 }
 
 
