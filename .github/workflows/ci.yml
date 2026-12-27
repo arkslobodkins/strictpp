@@ -11,9 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        compiler: [gcc, clang]
+        compiler: [gcc, clang, apple-clang]
         arch: [x86-64, arm64]
         build_type: [Debug, Release]
+        exclude:
+          - compiler: apple-clang
+            arch: x86-64
         include:
           - arch: x86-64
             runner: ubuntu-24.04
@@ -25,6 +28,10 @@ jobs:
           - compiler: clang
             cc: clang-18
             cxx: clang++-18
+          - compiler: apple-clang
+            runner: macos-15
+            cc: /usr/bin/clang
+            cxx: /usr/bin/clang++
 
     runs-on: ${{ matrix.runner }}
     env:
@@ -35,6 +42,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Install compiler packages
+        if: runner.os == 'Linux'
         env:
           COMPILER: ${{ matrix.compiler }}
         run: |
@@ -53,11 +61,13 @@ jobs:
       - name: Configure
         env:
           BUILD_TYPE: ${{ matrix.build_type }}
+          ERROR_EXCEPTIONS: ${{ matrix.arch == 'arm64' && 'ON' || 'OFF' }}
           STDFLOAT: ${{ matrix.compiler == 'gcc' && 'ON' || 'OFF' }}
         run: |
           cmake -S . -B build \
             -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/vcpkg/scripts/buildsystems/vcpkg.cmake" \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
+            -DSTRICT_ERROR_EXCEPTIONS="$ERROR_EXCEPTIONS" \
             -DSTRICT_STDFLOAT="$STDFLOAT" \
             -DSTRICT_BUILD_TESTS=ON
 

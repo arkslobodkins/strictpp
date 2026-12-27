@@ -10,19 +10,7 @@ set(CMAKE_CXX_FLAGS "")
 
 file(GLOB_RECURSE CPPFILES CONFIGURE_DEPENDS "*.cpp")
 add_executable(strictpp_tests ${CPPFILES})
-# Link to strictpp_core to keep test settings independent of the configurable strictpp target.
-target_link_libraries(strictpp_tests PRIVATE strictpp_core GTest::gtest_main)
-
-strictpp_check_stdfloat(STRICTPP_TEST_STDFLOAT_SUPPORTED)
-if (STRICTPP_TEST_STDFLOAT_SUPPORTED)
-    message(STATUS "strictpp tests: C++23 <stdfloat> types enabled.")
-    target_compile_features(strictpp_tests PRIVATE cxx_std_23)
-    target_compile_definitions(strictpp_tests PRIVATE STRICT_STDFLOAT)
-elseif (STRICT_STDFLOAT)
-    message(FATAL_ERROR "STRICT_STDFLOAT is enabled, but the <stdfloat> check failed for tests.")
-else ()
-    message(STATUS "strictpp tests: C++23 <stdfloat> types unavailable.")
-endif ()
+target_link_libraries(strictpp_tests PRIVATE strictpp GTest::gtest_main)
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND NOT MSVC)
     target_compile_options(strictpp_tests PRIVATE
