@@ -36,19 +36,31 @@ TEST(StrictLiterals, Verify) {
 
 
 #ifdef STRICT_FLOAT128
+
+
 TEST(StrictLiterals, Float128Precision) {
    EXPECT_EQ(VALUE_OF(1.000000000000000000000000000001_sq), 1.000000000000000000000000000001F128);
+
+   // Test digit separators for decimal and hexadecimal values.
    EXPECT_EQ(VALUE_OF(1'234.5'6E-1'0_sq), 1234.56e-10F128);
    EXPECT_EQ(VALUE_OF(0X1.e'fP+4_sq), 0x1.efp+4F128);
-   EXPECT_EQ(VALUE_OF(0.0e-5000_sq), 0.F128);
-   EXPECT_EQ(VALUE_OF(0x0p+16384_sq), 0.F128);
+
+   // Test that a zero significand produces zero regardless of the exponent.
+   EXPECT_EQ(VALUE_OF(0.0e-20000_sq), 0.F128);
+   EXPECT_EQ(VALUE_OF(0x0p+20000_sq), 0.F128);
+
+   // Test the smallest positive number.
    EXPECT_EQ(VALUE_OF(0x1p-16494_sq), std::numeric_limits<float128>::denorm_min());
    EXPECT_EQ(VALUE_OF(6e-4966_sq), std::numeric_limits<float128>::denorm_min());
+
+   // Test the largest finite number.
    EXPECT_EQ(VALUE_OF(0x1.ffffffffffffffffffffffffffffp+16383_sq),
              std::numeric_limits<float128>::max());
 }
 
 
+// For each base b (10 and 2), test the smallest positive integer n
+// for which b^n overflows and the smallest for which b^(-n) underflows to zero.
 TEST(StrictLiterals, Float128RangeErrors) {
 #ifdef STRICT_ERROR_EXCEPTIONS
    EXPECT_THROW(static_cast<void>(1e4933_sq), StrictException);
@@ -64,22 +76,27 @@ TEST(StrictLiterals, Float128RangeErrors) {
 }
 
 
+// Test that quad-precision literal works correctly in a non-default floating-point environment
+// and does not modify it.
 #if defined(FE_DOWNWARD) && defined(FE_INVALID)
 TEST(StrictLiterals, Float128Environment) {
+   // Save the original environment, clear exception flags, and disable traps.
    std::fenv_t saved{};
    ASSERT_EQ(std::feholdexcept(&saved), 0);
+
+   // Set a non-default rounding mode and raise an exception flag.
    EXPECT_EQ(std::fesetround(FE_DOWNWARD), 0);
    EXPECT_EQ(std::feraiseexcept(FE_INVALID), 0);
-   const auto x = 0.1_sq;
+   EXPECT_EQ(VALUE_OF(0.1_sq), 0.1F128);
 #ifdef STRICT_ERROR_EXCEPTIONS
    EXPECT_THROW(static_cast<void>(1e4933_sq), StrictException);
 #endif
-   const int rounding = std::fegetround();
-   const int flags = std::fetestexcept(FE_ALL_EXCEPT);
+   // Check that literal conversions preserved the rounding mode and exception flags.
+   EXPECT_EQ(std::fegetround(), FE_DOWNWARD);
+   EXPECT_EQ(std::fetestexcept(FE_ALL_EXCEPT), FE_INVALID);
+
+   // Restore the original floating-point environment.
    EXPECT_EQ(std::fesetenv(&saved), 0);
-   EXPECT_EQ(x.val(), 0.1F128);
-   EXPECT_EQ(rounding, FE_DOWNWARD);
-   EXPECT_EQ(flags, FE_INVALID);
 }
 #endif
 #endif

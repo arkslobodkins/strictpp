@@ -382,7 +382,7 @@ std::istream& operator>>(std::istream& is, T& x) {
    }
 
    const auto fmt = hex ? std::chars_format::hex : std::chars_format::general;
-   const auto end = token.data() + token.size();
+   const auto* const end = token.data() + token.size();
    T value{};
    const auto [ptr, ec] = std::from_chars(token.data(), end, value, fmt);
 
