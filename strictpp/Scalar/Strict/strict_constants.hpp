@@ -70,17 +70,6 @@ constexpr inline Strict<T> infinity{std::numeric_limits<T>::infinity()};
 template <Floating T>
 constexpr inline Strict<T> epsilon{std::numeric_limits<T>::epsilon()};
 
-/// @copydoc epsilon
-constexpr inline auto epsilon_sf = epsilon<float>;
-/// @copydoc epsilon
-constexpr inline auto epsilon_sd = epsilon<double>;
-/// @copydoc epsilon
-constexpr inline auto epsilon_sld = epsilon<long double>;
-#ifdef STRICT_FLOAT128
-/// @copydoc epsilon
-constexpr inline auto epsilon_sq = epsilon<float128>;
-#endif
-
 
 /// @brief Lowest finite representable value of `T`.
 /// @details Zero for unsigned integers; the most negative value for signed integers;
@@ -95,11 +84,23 @@ constexpr inline Strict<T> highest{std::numeric_limits<T>::max()};
 
 
 template <Floating T>
+constexpr inline Strict<T> ln2{std::numbers::ln2_v<T>};
+
+
+template <Floating T>
+constexpr inline Strict<T> sqrt2{std::numbers::sqrt2_v<T>};
+
+
+template <Floating T>
 constexpr inline Strict<T> pi{std::numbers::pi_v<T>};
 
 constexpr inline auto pi_sf = pi<float>;
 constexpr inline auto pi_sd = pi<double>;
 constexpr inline auto pi_sld = pi<long double>;
+#ifdef STRICT_FLOAT16
+constexpr inline auto pi_sf16 = pi<float16>;
+constexpr inline auto pi_sbf16 = pi<bfloat16>;
+#endif
 #ifdef STRICT_FLOAT128
 constexpr inline auto pi_sq = pi<float128>;
 #endif
@@ -111,30 +112,12 @@ constexpr inline Strict<T> e{std::numbers::e_v<T>};
 constexpr inline auto e_sf = e<float>;
 constexpr inline auto e_sd = e<double>;
 constexpr inline auto e_sld = e<long double>;
+#ifdef STRICT_FLOAT16
+constexpr inline auto e_sf16 = e<float16>;
+constexpr inline auto e_sbf16 = e<bfloat16>;
+#endif
 #ifdef STRICT_FLOAT128
 constexpr inline auto e_sq = e<float128>;
-#endif
-
-
-template <Floating T>
-constexpr inline Strict<T> ln2{std::numbers::ln2_v<T>};
-
-constexpr inline auto ln2_sf = ln2<float>;
-constexpr inline auto ln2_sd = ln2<double>;
-constexpr inline auto ln2_sld = ln2<long double>;
-#ifdef STRICT_FLOAT128
-constexpr inline auto ln2_sq = ln2<float128>;
-#endif
-
-
-template <Floating T>
-constexpr inline Strict<T> sqrt2{std::numbers::sqrt2_v<T>};
-
-constexpr inline auto sqrt2_sf = sqrt2<float>;
-constexpr inline auto sqrt2_sd = sqrt2<double>;
-constexpr inline auto sqrt2_sld = sqrt2<long double>;
-#ifdef STRICT_FLOAT128
-constexpr inline auto sqrt2_sq = sqrt2<float128>;
 #endif
 
 
