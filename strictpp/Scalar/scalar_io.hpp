@@ -10,9 +10,12 @@
 
 
 #include "strictpp/Common/builtin_traits.hpp"
+#include "strictpp/Common/diagnostics.hpp"
 #include "strictpp/Common/preprocessor.hpp"
 #include "strictpp/Scalar/Complex/complex_IO.hpp"
+#include "strictpp/Scalar/Complex/complex_diagnostics.hpp"
 #include "strictpp/Scalar/Strict/strict_IO.hpp"
+#include "strictpp/Scalar/Strict/strict_diagnostics.hpp"
 #include "strictpp/Scalar/Strict/strict_val.hpp"
 
 #include "scalar_traits.hpp"
@@ -78,6 +81,19 @@ void printn(const T&... x) {
 }
 
 
+namespace detail {
+
+
+template <typename T>
+   requires(Builtin<T> || Scalar<T>)
+void print_msg_t(const T& x, const std::string& msg) {
+   print_msg(x, msg + " [" + DiagnosticFormatter<T>::type_string() + "]");
+}
+
+
+} // namespace detail
+
+
 } // namespace spp
 
 
@@ -104,4 +120,22 @@ void printn(const T&... x) {
    do {                              \
       PRINT_SCALAR_MSG(__VA_ARGS__); \
       ::std::cout << '\n';           \
+   } while(false)
+
+
+#define STRICT_DETAIL_PRINT_ONE_T(x) ::spp::detail::print_msg_t((x), #x);
+
+
+#define PRINT_SCALAR_MSG_T(...)                                            \
+   do {                                                                    \
+      static_assert(false __VA_OPT__(|| true),                             \
+                    "PRINT_SCALAR_MSG_T requires at least one argument."); \
+      STRICT_DETAIL_FOR_EACH(STRICT_DETAIL_PRINT_ONE_T, __VA_ARGS__)       \
+   } while(false)
+
+
+#define PRINTN_SCALAR_MSG_T(...)       \
+   do {                                \
+      PRINT_SCALAR_MSG_T(__VA_ARGS__); \
+      ::std::cout << '\n';             \
    } while(false)

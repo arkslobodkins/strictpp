@@ -15,6 +15,7 @@
 #include "strict_traits.hpp"
 
 #include <ostream>
+#include <string>
 
 
 namespace spp::detail {
@@ -22,6 +23,10 @@ namespace spp::detail {
 
 template <Builtin T>
 struct DiagnosticFormatter<Strict<T>> {
+   [[nodiscard]] static constexpr std::string type_string() {
+      return std::string{"Strict<"} + builtin_type_string<T>() + ">";
+   }
+
    static void write(std::ostream& stream, Strict<T> x) {
       DiagnosticFormatter<T>::write(stream, x.val());
    }
